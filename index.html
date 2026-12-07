@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Callouts">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Callouts M.O.N.A.R.C.H. Command Center</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0f;--panel:#151821;--panel2:#202532;--red:#a72d3d;--red2:#ed6572;--text:#f4f1f3;--muted:#a8a4af;--line:#383d49;--green:#75d49b;--gold:#f2c16c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#241018 0,#090a0f 48%);color:var(--text);font:15px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 16px 14px;background:#100d13;border-bottom:1px solid #51202a;position:sticky;top:0;z-index:5}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{font-size:10px;letter-spacing:2px;color:#f09aa2;font-weight:800}.brand h1{font-size:23px;letter-spacing:2px;margin:2px 0}.online{font-size:10px;color:#ff9ba4;border:1px solid #74303b;border-radius:20px;padding:7px 10px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 12px 2px;position:sticky;top:81px;background:#0c0d13;z-index:4}
+nav button{white-space:nowrap;background:#1b202b;border:1px solid var(--line);color:#ddd;border-radius:10px;padding:9px 12px;font-weight:700}
+nav button.active{background:#64202b;border-color:#b94a58;color:white}
+main{padding:14px;max-width:900px;margin:auto}.card{background:linear-gradient(145deg,#191d27,#12151c);border:1px solid #343947;border-radius:16px;padding:15px;margin:0 0 13px;box-shadow:0 8px 22px #0005}
+h2{font-size:15px;letter-spacing:1px;margin:0 0 12px;color:#ff9aa3}h3{font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label{display:block;font-size:11px;color:var(--muted);margin:0 0 5px}
+input,select{width:100%;background:#0e1118;border:1px solid #414756;color:white;border-radius:9px;padding:11px;font:inherit;min-width:0}
+button{cursor:pointer;font:inherit}.btn{background:#772634;border:1px solid #a64351;color:#fff;border-radius:10px;padding:11px 13px;font-weight:800}.btn.secondary{background:#252b37;border-color:#454c5b}.btn.green{background:#20553a;border-color:#397c58}.btn.gold{background:#63451e;border-color:#9c7335}.btn.danger{background:#6c2028;border-color:#a13a46}.btn:disabled{opacity:.35;cursor:not-allowed}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:12px}.big{font-size:27px;font-weight:850}.pill{display:inline-block;padding:5px 8px;border-radius:20px;background:#30212a;color:#ffb0b7;font-size:11px;font-weight:800}.stat{background:#0f131b;border:1px solid #333b49;border-radius:10px;padding:10px}.stat b{display:block;font-size:21px}.bar{height:9px;border-radius:20px;background:#343a46;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#792431,#e45b6a)}
+.tabscreen{display:none}.tabscreen.active{display:block}.profile-tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.profile-tabs button{flex:1;min-width:68px;padding:10px 6px;border-radius:10px;border:1px solid #454b59;background:#202532;color:#ddd;font-weight:800}.profile-tabs button.active{background:#772634;border-color:#b94a58;color:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions>*{flex:1;min-width:100px}.result{background:#0c1017;border:1px solid #39404d;border-radius:12px;padding:12px;margin-top:10px}.result strong{font-size:22px}.result.success{border-color:#3c805b}.result.fail{border-color:#a64450}
+.checkrow{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #303643}.checkrow input{width:18px;margin-top:2px}.log{font-size:12px;color:#d4d0d7;padding:7px 0;border-bottom:1px solid #303643}.hide{display:none!important}.footer{text-align:center;color:#8f8994;font-size:10px;letter-spacing:1.5px;padding:10px}
+textarea{width:100%;background:#0e1118;border:1px solid #414756;color:white;border-radius:9px;padding:11px;font:inherit;resize:vertical}.eyebrow{ text-shadow:0 0 12px #e65b6b}.card{transition:border-color .2s,transform .2s}.card:focus-within{border-color:#8c3b49;box-shadow:0 0 22px #8e293322}
+@media(min-width:650px){main{padding:20px}.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.auth-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(4,6,10,.94);backdrop-filter:blur(12px);overflow:auto}
+.auth-gate[hidden]{display:none!important}.auth-panel{width:min(100%,540px);max-height:calc(100dvh - 36px);overflow:auto;background:linear-gradient(145deg,#18212d,#10151d);border:1px solid #6b3441;border-radius:14px;padding:22px;box-shadow:0 20px 90px #000b}
+.auth-panel h2{font:800 1rem ui-monospace,monospace;letter-spacing:.13em}.auth-panel h1{font-size:1.5rem;letter-spacing:.1em;margin:8px 0}.auth-panel label{margin-top:12px}.auth-panel input{margin-top:5px}.auth-message{padding:10px 12px;border-radius:8px;margin-top:12px;font-size:.86rem;line-height:1.45}.auth-message[hidden]{display:none}.auth-message.error{background:#52212a;color:#ffd1d5}.auth-message.success{background:#193e2e;color:#b9f2d0}.auth-message.info{background:#253548;color:#c9dff9}.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.auth-actions>*{flex:1;min-width:130px}.auth-subtle{color:#adb6c2;font-size:.82rem;line-height:1.5}.auth-topline{font:700 .68rem ui-monospace,monospace;color:#ff9b9d;letter-spacing:.16em}.invite-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.invite-slot{padding:12px;border:1px solid var(--line);border-radius:8px;background:#0d141d;min-width:0}.invite-slot>div:first-child{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}.invite-slot .btn{width:100%;margin-top:10px}.invite-slot-result{font-size:.82rem;color:#bac3ce;margin-top:8px;overflow-wrap:anywhere}.invite-code{display:flex;align-items:center;gap:7px;margin-top:8px}.invite-code code{flex:1;overflow-wrap:anywhere;background:#05080d;padding:8px;border-radius:5px;color:#ffb5b5;font-size:.75rem}.invite-code .btn{width:auto;margin:0}.pill.joined{background:#173d2c;color:#a8f0c5}.pill.pending{background:#3e2c19;color:#f4cf91}.action-request{padding:12px;margin:8px 0;background:#0c131d;border:1px solid #394756;border-radius:8px}.action-request p{white-space:pre-wrap;overflow-wrap:anywhere}.connection-offline{color:#ffb5a0!important}.portal-self{display:inline-block;padding:8px 10px;border:1px solid #5c424a;color:#ffb4b4;font:700 .72rem ui-monospace,monospace;letter-spacing:.08em}
+body[data-role="player"] #nav .nav-group:nth-child(1),body[data-role="player"] #nav .nav-group:nth-child(2){display:none}
+body[data-role="player"] #nav .nav-group:nth-child(3)>a[href="#roster"],body[data-role="player"] #nav .nav-group:nth-child(3)>a[href="#rules"]{display:none}
+body[data-role="player"] #navPlayers a:not([data-own="true"]){display:none}
+body[data-role="player"] .mast-tools .sound-toggle{display:none}
+body[data-role="player"] #playerPortal .portal-controls{display:none}
+@media(max-width:600px){.invite-slots{grid-template-columns:1fr}.auth-panel{padding:17px}.mast-tools{gap:6px}}
+</style>
+<link rel="stylesheet" href="command.css">
+</head>
+<body>
+<div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authModeTitle">
+  <section id="authPanel" class="auth-panel">
+    <p class="auth-topline">M.O.N.A.R.C.H. // SECURE NETWORK</p>
+    <h1>CALLOUTS ACCESS</h1>
+    <p class="auth-subtle">Sign in to your campaign account. Your role and campaign access are verified by Supabase.</p>
+    <form id="authForm">
+      <h2 id="authModeTitle">SECURE ACCESS LOGIN</h2>
+      <label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+      <button id="authSubmit" class="btn" type="submit" style="width:100%;margin-top:16px">SIGN IN</button>
+    </form>
+    <button id="authModeToggle" type="button" class="btn secondary" style="width:100%;margin-top:9px">New to M.O.N.A.R.C.H.? Create an account</button>
+    <p id="authMessage" class="auth-message" hidden aria-live="polite"></p>
+    <p class="auth-subtle">Use your own account on your device. Do not share passwords. A new account may require email confirmation depending on your Supabase Auth settings.</p>
+  </section>
+  <section id="membershipPanel" class="auth-panel" hidden>
+    <p class="auth-topline">M.O.N.A.R.C.H. // PERSONNEL REGISTRY</p>
+    <h1>CAMPAIGN ACCESS</h1>
+    <p class="auth-subtle">Signed in as <b id="accountIdentity"></b>. Choose one path: the Game Master creates a campaign, or a player joins using a one-time invitation code.</p>
+    <div class="card" style="margin-top:14px">
+      <h2>CREATE A NEW GM CAMPAIGN</h2>
+      <label for="newCampaignName">Campaign name</label><input id="newCampaignName" value="Callouts Campaign" maxlength="80">
+      <button id="createCampaignButton" class="btn" type="button" style="width:100%;margin-top:10px">CREATE CAMPAIGN AS GM</button>
+      <p class="auth-subtle">Use this only for the account that will run the campaign and control the GM console.</p>
+    </div>
+    <div class="card">
+      <h2>JOIN AN EXISTING CAMPAIGN</h2>
+      <label for="inviteCode">One-time player invitation code</label><input id="inviteCode" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste the code from your GM">
+      <button id="joinCampaignButton" class="btn green" type="button" style="width:100%;margin-top:10px">JOIN AS PLAYER</button>
+      <p class="auth-subtle">Your GM must generate an invitation for your player slot first.</p>
+    </div>
+    <button id="signOutButtonMembership" type="button" class="btn secondary" style="width:100%">SIGN OUT</button>
+    <p id="membershipMessage" class="auth-message" hidden aria-live="polite"></p>
+  </section>
+</div>
+<header class="masthead">
+  <a class="wordmark" href="#dashboard"><img src="icon.svg" alt="" width="38" height="38"><span><strong>CALLOUTS</strong><small>M.O.N.A.R.C.H. OPERATIONS NETWORK</small></span></a>
+  <div class="mast-tools"><span class="connection" id="connectionStatus"><i></i>SIGN IN REQUIRED</span><button class="sound-toggle" id="audioToggle" type="button" aria-pressed="false">Sound: Off</button><button class="btn secondary" id="signOutButton" type="button" hidden>Sign out</button></div>
+</header>
+<div class="command-shell">
+<nav id="nav" aria-label="Command navigation">
+  <div class="nav-group"><div class="nav-label">01 / OPERATIONS</div>
+    <a href="#dashboard" data-tab="dashboard" aria-current="page">Command Center</a><a href="#missions" data-tab="missions">Mission Control</a><a href="#universes" data-tab="universes">Universe Portal</a><a href="#threats" data-tab="threats">Threat Database</a>
+  </div>
+  <div class="nav-group"><div class="nav-label">02 / TACTICAL</div>
+    <a href="#gm" data-tab="gm">GM Command</a><a href="#combat" data-tab="combat">Combat Calculator</a><a href="#team" data-tab="team">Team Resources</a><a href="#encounter" data-tab="encounter">Encounter</a>
+  </div>
+  <div class="nav-group"><div class="nav-label">03 / PERSONNEL</div>
+    <a href="#roster" data-tab="roster">Player Dossiers</a><div id="navPlayers" class="nav-players"></div><a href="#rules" data-tab="rules">Rules & Backup</a>
+  </div>
+</nav>
+<main id="main" tabindex="-1">
+<section id="dashboard" class="tabscreen active">
+  <div class="command-hero">
+    <div class="hero-copy"><p class="eyebrow">NEXUS AUTHORITY // OPERATIONS DECK</p><h1 tabindex="-1">M.O.N.A.R.C.H.<br><span>Command Center</span></h1><p>Multiversal Oversight &amp; Nexus Authority for Reality Control and Harmony</p><div class="hero-links"><a class="btn" href="#combat">Open Combat Calculator <span aria-hidden="true">↗</span></a><a class="btn secondary" href="#gm">GM Command <span aria-hidden="true">↗</span></a></div></div>
+    <div class="radar-field" aria-hidden="true"><div class="radar-disc"><div class="radar-sweep"></div><img src="icon.svg" alt="" width="62" height="62"><span class="radar-contact"></span></div><span class="radar-readout">NEXUS ARRAY / 04 SIGNALS</span></div>
+  </div>
+  <div class="telemetry"><div class="stat"><span>01 / OPERATIVES</span><b>04</b></div><div class="stat"><span>02 / MOMENTUM</span><b id="dashMomentum">0/5</b></div><div class="stat"><span>03 / PARADOX</span><b id="dashParadox">0/6</b></div></div>
+  <div class="deck-grid">
+    <div class="card"><div class="panel-heading"><h2>Operative Portals</h2><span class="eyebrow">04 DOSSIERS</span></div><div id="dashParty" class="operative-grid"></div></div>
+    <div><div class="card"><div class="panel-heading"><h2>Mission Signal</h2><a href="#missions">Mission Control ↗</a></div><p id="dashMission" class="mission-signal">No active mission assigned.</p><div class="deck-links"><a href="#universes">Universe Portal ↗</a><a href="#threats">Threat Database ↗</a></div></div><div class="card"><div class="panel-heading"><h2>System Activity</h2><a href="#encounter">Encounter ↗</a></div><div id="dashLog"></div></div></div>
+  </div>
+</section>
+<section id="roster" class="tabscreen">
+<div class="card"><div class="row"><h2>FOUR-PLAYER ROSTER</h2><span class="pill">4 PROFILES</span></div><div class="profile-tabs" id="profileTabs"></div><div id="profileEditor"></div></div>
+<div class="card"><h2>ACTIVE PARTY STATUS</h2><div id="partySummary" class="operative-grid"></div></div>
+</section>
+<section id="playerPortal" class="tabscreen">
+  <div class="card screen-banner"><p class="eyebrow" id="portalCallsign">PERSONNEL / OPERATIVE 01</p><h1 id="portalName" tabindex="-1"></h1><p class="muted">Player portal · This view uses the same profile as the combat calculator.</p><div class="portal-nav" id="portalPlayers" aria-label="Other player portals"></div></div>
+  <div class="deck-grid">
+    <div><div class="card"><h2>Vitals &amp; Focus</h2><div id="portalVitals" class="grid"></div><div id="portalHealth" class="bar portal-health"></div><p id="portalStatus" class="muted"></p></div><div class="card"><h2>Attributes</h2><div id="portalAttributes" class="attribute-grid"></div></div></div>
+    <div><div class="card"><h2>Deployment Brief</h2><div id="portalMission" class="result"></div><div id="portalUniverse" class="result"></div></div><div class="card"><h2>Operative Controls</h2><div class="portal-controls"><a href="#combat" class="btn" id="portalCombat">Open My Combat Calculator ↗</a><a href="#roster" class="btn secondary" id="portalEdit">Edit This Dossier ↗</a></div></div></div>
+  </div>
+  <div id="playerActionCard" class="card" hidden><h2>SUBMIT ACTION TO GM</h2><p class="muted">Send an attack declaration, ability request, movement, or question to the GM. The request is not automatically applied to the encounter.</p><label for="playerActionType">Action category</label><select id="playerActionType"><option>Attack declaration</option><option>Ability request</option><option>Movement</option><option>Assist / Combination</option><option>Question for GM</option><option>Other</option></select><label for="playerActionText" style="margin-top:10px">Describe your action</label><textarea id="playerActionText" rows="3" maxlength="1200" placeholder="Describe what your operative is attempting..."></textarea><button id="submitPlayerAction" class="btn" type="button" style="width:100%;margin-top:10px">SUBMIT TO GM</button><p id="playerActionMessage" class="auth-message" hidden aria-live="polite"></p></div>
+</section>
+<section id="gm" class="tabscreen">
+  <div class="card screen-banner"><p class="eyebrow">TACTICAL / DIRECTOR STATION</p><h1 tabindex="-1">GM Command Center</h1><p class="muted">Campaign administration and live encounter control. GM-only data is stored separately from the player-visible campaign feed.</p><p id="gmAccessIdentity" class="muted"></p></div>
+  <div class="card"><div class="panel-heading"><h2>PLAYER ACCESS / INVITATIONS</h2><span class="pill">4 SLOTS</span></div><p class="muted">Generate a one-time invitation for each player. Players create their own account, then redeem the code. Codes expire after seven days and can only be used once.</p><div id="inviteSlots" class="invite-slots"></div><p id="inviteStatus" class="auth-message" hidden aria-live="polite"></p><p id="syncStatus" class="auth-message" hidden aria-live="polite"></p></div>
+  <div class="card"><div class="panel-heading"><h2>INCOMING PLAYER ACTIONS</h2><span class="pill">GM REVIEW</span></div><p class="muted">Player submissions appear here. Approving or rejecting records the GM decision; it does not automatically roll dice or change character stats.</p><div id="playerActionQueue"><p class="muted">No pending player actions.</p></div></div>
+  <div class="deck-grid">
+    <div><div class="card"><h2>Encounter Controls</h2><div class="grid"><div><label for="gmVariant">Enemy Variant</label><select id="gmVariant"></select></div><div><label for="gmBossPhase">Boss phase</label><select id="gmBossPhase"></select></div></div><div class="result" id="gmPhaseReadout"></div><div class="result" id="gmVariantReadout"></div></div>
+    <div class="card"><h2>Turn Console</h2><div id="gmTurn" class="grid3"></div><div class="actions tactical-actions"><button class="btn secondary" data-control="useAction">Use Action</button><button class="btn secondary" data-control="useMovement">Use Movement</button><button class="btn secondary" data-control="useReaction">Use Reaction</button><button class="btn green" data-control="resetTurn">New Turn</button></div></div></div>
+    <div><div class="card"><h2>Team Telemetry</h2><div id="gmResources" class="grid"></div><div id="gmParty" class="operative-grid gm-party"></div><div class="deck-links"><a href="#team">Team Resources ↗</a><a href="#combat">HP Tracker &amp; Combat ↗</a></div></div><div class="card"><h2>GM Shortcuts</h2><div class="deck-links"><a href="#missions">Mission Control ↗</a><a href="#universes">Universe Portal ↗</a><a href="#threats">Threat Database ↗</a><a href="#encounter">Status Effects &amp; Combat Log ↗</a></div></div></div>
+  </div>
+</section>
+<section id="combat" class="tabscreen">
+<div class="card"><h2>ATTACK & DEFENSE</h2><div class="grid"><div><label>Attacking player</label><select id="attacker"></select></div><div><label>Relevant attribute</label><select id="attackAttr"><option>STR</option><option>AGI</option><option>INT</option><option>WIL</option><option>CTL</option></select></div><div><label>Target Defense Rating</label><input id="dr" type="number" value="15"></div><div><label>GM modifier for 21+ stats</label><input id="specialScale" type="number" value="5"></div></div><button class="btn" id="rollAttack" style="width:100%;margin-top:10px">🎲 ROLL ATTACK</button><div class="result" id="attackResult">Awaiting roll.</div></div>
+<div class="card"><h2>DAMAGE CALCULATOR</h2><div class="grid"><div><label>Attacking player</label><select id="damagePlayer"></select></div><div><label>Attack category</label><select id="damageType"><option value="1,6">Light Attack · 1d6</option><option value="1,8" selected>Standard Attack · 1d8</option><option value="1,12">Heavy Attack · 1d12</option><option value="2,8">Special Ability · 2d8</option><option value="3,10">Ultimate Ability · 3d10</option></select></div><div><label>Flat modifier</label><input id="damageMod" type="number" value="0"></div><div><label>Critical success?</label><select id="critDamage"><option value="no">No</option><option value="yes">Yes — double dice</option></select></div></div><button class="btn" id="rollDamage" style="width:100%;margin-top:10px">⚔ ROLL DAMAGE</button><div class="result" id="damageResult">Awaiting damage roll.</div></div>
+<div class="card"><h2>INITIATIVE</h2><div class="grid"><div><label>Player</label><select id="initPlayer"></select></div><div><label>Initiative roll</label><button class="btn secondary" id="rollInit" style="width:100%">🎲 Roll 1d20 + AGI</button></div></div><div class="result" id="initResult">Roll initiative for each combatant, then arrange highest first.</div></div>
+<div class="card"><h2>TURN TRACKER</h2><div class="grid"><div class="stat"><label>ACTION</label><div id="actionState">Ready</div></div><div class="stat"><label>MOVEMENT</label><div id="movementState">Ready</div></div><div class="stat"><label>REACTION</label><div id="reactionState">Ready</div></div></div><div class="actions" style="margin-top:10px"><button class="btn secondary" id="useAction">Use Action</button><button class="btn secondary" id="useMovement">Use Movement</button><button class="btn secondary" id="useReaction">Use Reaction</button><button class="btn green" id="resetTurn">New Turn</button></div><p class="muted">One Action, one Movement, one Reaction per round. Reaction refreshes at your next turn.</p></div>
+<div class="card"><h2>HEALTH TRACKER</h2><div><label>Player</label><select id="hpPlayer"></select></div><div class="grid" style="margin-top:10px"><div><label>Damage / healing amount</label><input id="hpAmount" type="number" value="10"></div><div class="actions" style="align-items:end"><button class="btn danger" id="takeDamage">Take damage</button><button class="btn green" id="heal">Heal</button></div></div><div id="hpDisplay" style="margin-top:12px"></div></div>
+</section>
+<section id="team" class="tabscreen">
+<div class="card"><h2>SHARED TEAM MOMENTUM</h2><div class="row"><div><div class="muted">TEAM RESOURCE • MAXIMUM 5</div><div class="big" id="momentumValue">0 / 5</div></div><div class="actions"><button class="btn green" id="momentumPlus">+1</button><button class="btn secondary" id="momentumMinus">−1</button></div></div><div class="bar" style="margin:12px 0"><span id="momentumBar" style="width:0%"></span></div><div class="actions"><button class="btn secondary" data-cost="2" data-label="Assist ally attack">2 · Assist ally</button><button class="btn secondary" data-cost="3" data-label="Combination attack">3 · Combo</button><button class="btn" id="convergence">5 · CONVERGENCE</button></div><div class="result" id="convergenceResult">Requires 5 Momentum and all four players participating.</div><p class="muted">Earn Momentum through teamwork, exploiting weaknesses, completing objectives, and coordinated maneuvers.</p></div>
+<div class="card"><h2>PARADOX TRACKER</h2><div class="row"><div class="big" id="paradoxValue">0 / 6</div><span class="pill" id="paradoxEffect">No instability</span></div><div class="bar" style="margin:12px 0"><span id="paradoxBar" style="width:0%"></span></div><div class="actions"><button class="btn danger" id="paradoxPlus">Increase +1</button><button class="btn green" id="paradoxMinus">Reduce −1</button></div><p class="muted">0–2: no instability • 3–4: minor distortions • 5: abilities unstable • 6: major backlash. GM determines which abilities generate Paradox and its consequences.</p></div>
+<div class="card"><h2>FOCUS BY PLAYER</h2><div id="focusRoster"></div></div>
+</section>
+<section id="missions" class="tabscreen">
+<div class="card"><h2>MISSION CONTROL</h2><label>Operation designation</label><input id="missionName" placeholder="e.g. OPERATION: FRACTURED SKY"><label style="margin-top:10px">Mission briefing</label><textarea id="missionBrief" rows="3" placeholder="GM briefing, objectives, known risks..."></textarea><label style="margin-top:10px">Mission status</label><select id="missionStatus"><option>Standby</option><option>Authorized</option><option>In Progress</option><option>Completed</option><option>Failed</option></select><button class="btn" id="saveMission" style="width:100%;margin-top:10px">SAVE OPERATION</button><div class="result" id="missionCurrent">No active mission assigned.</div></div>
+<div class="card"><h2>OBJECTIVE TRACKER</h2><div class="grid"><input id="objectiveInput" placeholder="Add an objective..."><button class="btn" id="addObjective">ADD OBJECTIVE</button></div><div id="objectiveList"></div></div>
+<div class="card"><h2>MISSION ARCHIVE</h2><div id="missionArchive" class="muted">No archived operations.</div></div>
+</section>
+<section id="universes" class="tabscreen">
+<div class="card"><h2>UNIVERSE SELECTION PORTAL</h2><p class="muted">Select a fictional universe as a temporary combat-testing environment. These are destinations, not changes to Callouts canon.</p><div class="grid"><div><label>Universe</label><select id="universeSelect"><option>Star Wars</option><option>Marvel</option><option>DC</option><option>Dragon Ball</option><option>Naruto</option><option>One Piece</option><option>Bleach</option><option>My Hero Academia</option><option>One Punch Man</option><option>JoJo's Bizarre Adventure</option><option>Jujutsu Kaisen</option><option>Attack on Titan</option><option>Avatar: The Last Airbender</option><option>Invincible</option><option>Lord of the Rings</option><option>Transformers</option><option>Custom Universe</option></select></div><div><label>Assigned operative</label><select id="universePlayer"></select></div></div><label style="margin-top:10px">Test scenario / location</label><input id="universeScenario" placeholder="e.g. abandoned city, orbital station"><button class="btn" id="assignUniverse" style="width:100%;margin-top:10px">AUTHORIZE TEST ENVIRONMENT</button><div id="universeAssignments" style="margin-top:12px"></div></div>
+</section>
+<section id="threats" class="tabscreen">
+<div class="card"><h2>THREAT DATABASE</h2><label>Threat designation</label><input id="threatName" placeholder="Enemy / boss name"><div class="grid" style="margin-top:10px"><div><label>Classification</label><select id="threatType"><option>Physical Variant</option><option>Mechanical Variant</option><option>Spiritual Variant</option><option>Corrupted Variant</option><option>Unknown</option></select></div><div><label>Threat level (GM-defined)</label><select id="threatLevel"><option>Unassessed</option><option>Low</option><option>Elevated</option><option>Severe</option><option>Critical</option><option>Existential</option></select></div></div><label style="margin-top:10px">Known abilities / weaknesses / notes</label><textarea id="threatNotes" rows="3" placeholder="Record discoveries. Keep unknowns hidden until revealed."></textarea><button class="btn" id="addThreat" style="width:100%;margin-top:10px">ADD TO DATABASE</button></div>
+<div class="card"><h2>REGISTERED THREATS</h2><label for="threatSearch">Search the database</label><input type="search" id="threatSearch" placeholder="Designation, classification, or notes"><div id="threatList" class="muted" aria-live="polite">No threats registered.</div></div>
+</section>
+<section id="encounter" class="tabscreen">
+<div class="card"><h2>VARIANT BREAK</h2><label>Enemy Variant</label><select id="variant"><option>Physical Variant</option><option>Mechanical Variant</option><option>Spiritual Variant</option><option>Corrupted Variant</option></select><div class="result" id="variantDesc">Exceptional physical strength and durability.</div><p class="muted">Defeating one form may not defeat its other Variants. Identify and exploit each Variant's weaknesses.</p></div>
+<div class="card"><h2>BOSS PHASE TRACKER</h2><select id="bossPhase"><option>Phase I — Discovery</option><option>Phase II — Escalation</option><option>Phase III — Desperation</option></select><div class="result" id="bossDesc">The boss introduces its abilities. Investigate its fighting style and identify weaknesses.</div></div>
+<div class="card"><h2>STATUS EFFECTS</h2><div id="statusList"></div><p class="muted">Durations are determined by the ability or encounter. Identical effects do not automatically stack.</p></div>
+<div class="card"><h2>COMBAT LOG</h2><div id="log"></div><button class="btn secondary" id="clearLog" style="width:100%;margin-top:10px">Clear log</button></div>
+</section>
+<section id="rules" class="tabscreen">
+<div class="card"><h2>ATTRIBUTE MODIFIERS</h2><p class="muted">1–4 = +0 • 5–8 = +1 • 9–12 = +2 • 13–16 = +3 • 17–20 = +4 • 21+ = GM-approved special scaling.</p><h2>DAMAGE DICE</h2><p>Light 1d6 · Standard 1d8 · Heavy 1d12 · Special 2d8 · Ultimate 3d10</p><h2>FOCUS COSTS</h2><p>Basic 0 · Standard 1 · Advanced 2 · Ultimate 4. Starting Focus: 5.</p><h2>MOMENTUM COSTS</h2><p>Assist ally attack: 2 · Coordinated combination: 3 · Convergence: 5 and all four players.</p><h2>STATUS EFFECTS</h2><p>Stunned: no action next turn. Weakened: reduced damage. Immobilized: no movement. Silenced: cannot activate speech/casting abilities. Exposed: increased incoming damage. Corrupted: ongoing supernatural effect. Disoriented: penalty to selected rolls.</p><h2>COMBAT ETIQUETTE</h2><p>No godmodding. Respect the dice. No unlimited abilities. Respect turn order. No automatic victories. Respect established lore. GM has final authority.</p></div>
+<div class="card"><h2>DATA & PRIVACY</h2><p class="muted">GM campaign data is stored in Supabase and synchronized to campaign members. Player-visible state is separated from the GM-only encounter snapshot. Each device also keeps a local backup. Export a backup before major changes.</p><div class="actions"><button class="btn secondary" id="export">Export Backup</button><button class="btn secondary" id="import">Import Backup</button><input type="file" id="importFile" accept="application/json" class="hide"></div><button class="btn danger" id="resetAll" style="width:100%;margin-top:10px">Reset all app data</button></div>
+</section>
+<div class="footer">CALLOUTS / M.O.N.A.R.C.H. &nbsp; // &nbsp; LOCAL OPERATIONS NETWORK</div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="multiplayer.js"></script>
+<script src="command.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const names=["PLAYER 1","PLAYER 2","PLAYER 3","PLAYER 4"];
+const defaults=()=>({players:names.map((n,i)=>({name:n,stats:{STR:10,AGI:10,INT:10,WIL:10,CTL:10},hp:100,maxHp:100,focus:5,status:[]})),momentum:0,paradox:0,log:["Combat systems online."],turn:{action:false,movement:false,reaction:false},missions:{name:"",brief:"",status:"Standby",objectives:[],archive:[]},universes:[],threats:[]});
+function withDefaults(saved){
+ const baseline=defaults();
+ if(saved==null)return baseline;
+ if(typeof saved!=="object"||Array.isArray(saved)||!Array.isArray(saved.players)||saved.players.length!==names.length||saved.players.some(player=>!player||typeof player!=="object"||Array.isArray(player)))throw new Error("Invalid player profiles");
+ const restored={...baseline,...saved,turn:{...baseline.turn,...saved.turn},missions:{...baseline.missions,...saved.missions}};
+ restored.players=baseline.players.map((player,index)=>{
+  const source=saved.players[index];
+  const profile={...player,...source,stats:{...player.stats,...source.stats}};
+  if(typeof profile.name!=="string"||![profile.hp,profile.maxHp,profile.focus,...Object.keys(player.stats).map(attribute=>profile.stats[attribute])].every(Number.isFinite)||!Array.isArray(profile.status))throw new Error("Invalid profile values");
+  return profile;
+ });
+ const recordLists=[restored.universes,restored.threats,restored.missions.objectives,restored.missions.archive];
+ if(!Array.isArray(restored.log)||recordLists.some(entries=>!Array.isArray(entries)||entries.some(entry=>!entry||typeof entry!=="object")))throw new Error("Invalid operations data");
+ return restored;
+}
+let state;try{state=withDefaults(JSON.parse(localStorage.getItem("calloutsCombatV1")))}catch(e){state=defaults()}
+let selected=0,lastCritical=false;
+// Expose controlled access for the multiplayer module; application state remains the same V3 object.
+Object.defineProperty(window,"state",{configurable:true,get:()=>state,set:value=>{state=withDefaults(value)}});
+window.calloutsWithDefaults=withDefaults;
+window.calloutsStateDefaults=defaults;
+window.render=render;
+window.renderMissionEditor=renderMissionEditor;
+function save(){localStorage.setItem("calloutsCombatV1",JSON.stringify(state));render();window.calloutsMulti?.onLocalSave()}
+function mod(score){score=Number(score);return score>=21?null:score>=17?4:score>=13?3:score>=9?2:score>=5?1:0}
+function modifier(p,a){let m=mod(p.stats[a]);return m===null?Number($("specialScale")?.value||5):m}
+function log(s){state.log.unshift(s);state.log=state.log.slice(0,30);save()}
+function render(){
+ $("profileTabs").innerHTML=state.players.map((p,i)=>`<button class="${i===selected?'active':''}" data-player="${i}">${esc(p.name||names[i])}</button>`).join("");
+ document.querySelectorAll("[data-player]").forEach(b=>b.onclick=()=>{selected=+b.dataset.player;render()});
+ const p=state.players[selected];
+ $("profileEditor").innerHTML=`<label>Character / player name</label><input id="pname" value="${esc(p.name)}"><div class="grid" style="margin-top:10px">${["STR","AGI","INT","WIL","CTL"].map(a=>`<div><label>${a} · ${({STR:"Strength",AGI:"Agility",INT:"Intelligence",WIL:"Willpower",CTL:"Control"})[a]}</label><input type="number" id="stat${a}" value="${p.stats[a]}"><div class="muted">Modifier: ${mod(p.stats[a])===null?"Special scaling":"+"+mod(p.stats[a])}</div></div>`).join("")}</div><div class="grid" style="margin-top:10px"><div><label>Current HP</label><input id="editHp" type="number" value="${p.hp}"></div><div><label>Maximum HP</label><input id="editMaxHp" type="number" value="${p.maxHp}"></div><div><label>Focus</label><input id="editFocus" type="number" value="${p.focus}"></div></div><button class="btn" id="saveProfile" style="width:100%;margin-top:10px">SAVE PLAYER PROFILE</button>`;
+ $("saveProfile").onclick=()=>{p.name=$("pname").value||names[selected];["STR","AGI","INT","WIL","CTL"].forEach(a=>p.stats[a]=Math.max(0,+$("stat"+a).value||0));p.maxHp=Math.max(1,+$("editMaxHp").value||1);p.hp=Math.max(0,Math.min(p.maxHp,+$("editHp").value||0));p.focus=Math.max(0,+$("editFocus").value||0);log(`${p.name}'s profile updated.`)};
+ ["attacker","damagePlayer","initPlayer","hpPlayer","universePlayer"].forEach(id=>{let old=$(id).value;$(id).innerHTML=state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("");if(old!==""&&state.players[+old])$(id).value=old});
+ $("momentumValue").textContent=state.momentum+" / 5";$("momentumBar").style.width=(state.momentum/5*100)+"%";
+ $("paradoxValue").textContent=state.paradox+" / 6";$("paradoxBar").style.width=(state.paradox/6*100)+"%";
+ $("paradoxEffect").textContent=state.paradox<=2?"No instability":state.paradox<=4?"Minor distortions":state.paradox===5?"Abilities unstable":"MAJOR BACKLASH";
+ $("focusRoster").innerHTML=state.players.map((p,i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${esc(p.name)}</b><div class="muted">Focus: ${p.focus}</div></div><div class="actions"><button class="btn secondary" data-focus="${i}" data-delta="-1">−1</button><button class="btn green" data-focus="${i}" data-delta="1">+1</button><button class="btn gold" data-focus="${i}" data-delta="5">Restore 5</button></div></div>`).join("");
+ document.querySelectorAll("[data-focus]").forEach(b=>b.onclick=()=>{let pl=state.players[+b.dataset.focus],d=+b.dataset.delta;pl.focus=d===5?5:Math.max(0,pl.focus+d);log(`${pl.name}: Focus now ${pl.focus}.`)});
+ ["action","movement","reaction"].forEach(k=>{$(k+"State").textContent=state.turn[k]?"USED":"READY";$(k+"State").style.color=state.turn[k]?"#ff8d98":"#75d49b"});
+ $("hpDisplay").innerHTML=state.players.map((p,i)=>`<div style="margin:8px 0"><div class="row"><b>${esc(p.name)}</b><span>${p.hp}/${p.maxHp} HP ${p.hp===0?'<span class="pill">INCAPACITATED</span>':''}</span></div><div class="bar"><span style="width:${Math.max(0,Math.min(100,p.hp/p.maxHp*100))}%"></span></div></div>`).join("");
+ const effects=["Stunned","Weakened","Immobilized","Silenced","Exposed","Corrupted","Disoriented"];
+ $("statusList").innerHTML=state.players.map((p,i)=>`<div class="card" style="padding:10px;margin:8px 0"><b>${esc(p.name)}</b>${effects.map(s=>`<label class="checkrow"><input type="checkbox" data-status-player="${i}" data-status="${s}" ${p.status.includes(s)?"checked":""}> <span>${s}</span></label>`).join("")}</div>`).join("");
+ document.querySelectorAll("[data-status-player]").forEach(c=>c.onchange=()=>{let pl=state.players[+c.dataset.statusPlayer];pl.status=c.checked?[...new Set([...pl.status,c.dataset.status])]:pl.status.filter(x=>x!==c.dataset.status);save()});
+ $("log").innerHTML=state.log.map((s,i)=>`<div class="log">${String(i+1).padStart(2,"0")} · ${esc(s)}</div>`).join("");
+ renderCommandViews();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("rollAttack").onclick=()=>{let p=state.players[+$("attacker").value],a=$("attackAttr").value,r=1+Math.floor(Math.random()*20),m=modifier(p,a),total=r+m,dr=+$("dr").value;lastCritical=r===20;let result=r===1?"CRITICAL FAILURE":r===20?"CRITICAL SUCCESS":total>=dr?"HIT":"MISS";$("attackResult").className="result "+(result.includes("SUCCESS")||result==="HIT"?"success":result==="MISS"||result.includes("FAILURE")?"fail":"");$("attackResult").innerHTML=`<div class="muted">${esc(p.name)} · d20 ${r} + ${m} ${a} modifier</div><strong>${total} — ${result}</strong><div class="muted">Target DR: ${dr}${r===20?" · Double damage dice on critical hit.":r===1?" · GM determines complication.":""}</div>`;log(`${p.name}: Attack ${r}+${m}=${total} vs DR ${dr}: ${result}.`)};
+$("rollDamage").onclick=()=>{let p=state.players[+$("damagePlayer").value],[n,s]= $("damageType").value.split(",").map(Number);if($("critDamage").value==="yes")n*=2;let rolls=Array.from({length:n},()=>1+Math.floor(Math.random()*s)),flat=+$("damageMod").value||0,total=rolls.reduce((a,b)=>a+b,0)+flat;$("damageResult").innerHTML=`<strong>${total} DAMAGE</strong><div class="muted">${rolls.join(" + ")}${flat?` + ${flat} flat modifier`:""} · ${n}d${s}</div>`;log(`${p.name}: Damage roll ${total} (${n}d${s}).`)};
+$("rollInit").onclick=()=>{let p=state.players[+$("initPlayer").value],r=1+Math.floor(Math.random()*20),m=modifier(p,"AGI");$("initResult").innerHTML=`<strong>${r+m}</strong><div class="muted">${esc(p.name)} · d20 ${r} + AGI ${m}</div>`;log(`${p.name}: Initiative ${r+m}.`)};
+["useAction","useMovement","useReaction"].forEach((id)=>$(id).onclick=()=>{let k=id.replace("use","").toLowerCase();if(state.turn[k])return;state.turn[k]=true;log(`${k} used.`)});
+$("resetTurn").onclick=()=>{state.turn={action:false,movement:false,reaction:false};log("New turn: Action, Movement, and Reaction refreshed.")};
+function updateHp(delta){let p=state.players[+$("hpPlayer").value];p.hp=Math.max(0,Math.min(p.maxHp,p.hp+delta));log(`${p.name}: HP ${p.hp}/${p.maxHp}${p.hp===0?" — INCAPACITATED":""}.`)}
+$("takeDamage").onclick=()=>updateHp(-Math.abs(+$("hpAmount").value||0));$("heal").onclick=()=>updateHp(Math.abs(+$("hpAmount").value||0));
+$("momentumPlus").onclick=()=>{state.momentum=Math.min(5,state.momentum+1);log("Team Momentum increased.")};$("momentumMinus").onclick=()=>{state.momentum=Math.max(0,state.momentum-1);log("Team Momentum reduced.")};
+document.querySelectorAll("[data-cost]").forEach(b=>b.onclick=()=>{let c=+b.dataset.cost;if(state.momentum<c)return alert("Not enough Momentum.");state.momentum-=c;log(`${b.dataset.label}: spent ${c} Momentum.`)});
+$("convergence").onclick=()=>{if(state.momentum<5)return alert("Convergence requires 5 Momentum.");if(!confirm("Confirm all four players are participating in Convergence?"))return;state.momentum-=5;$("convergenceResult").innerHTML="<strong>CONVERGENCE ACTIVATED</strong><div class='muted'>All four players participate. Resolve individual rolls and encounter effects with the GM.</div>";log("CONVERGENCE activated — all four players participating.");presentResult($("convergenceResult"),"convergence")};
+$("paradoxPlus").onclick=()=>{state.paradox=Math.min(6,state.paradox+1);log("Paradox increased.")};$("paradoxMinus").onclick=()=>{state.paradox=Math.max(0,state.paradox-1);log("Paradox reduced.")};
+const variantText={"Physical Variant":"Exceptional physical strength and durability.","Mechanical Variant":"Advanced weaponry and technological abilities.","Spiritual Variant":"Mental and Willpower-based attacks.","Corrupted Variant":"Reality manipulation and unstable abilities."};
+$("variant").onchange=()=>{$("variantDesc").textContent=variantText[$("variant").value]};
+const bossText={"Phase I — Discovery":"The boss introduces its abilities. Investigate its fighting style and identify weaknesses.","Phase II — Escalation":"The boss becomes more aggressive, introduces additional mechanics, and changes the battlefield.","Phase III — Desperation":"The boss unlocks its strongest abilities. Coordinate and complete special objectives to secure victory."};
+$("bossPhase").onchange=()=>{$("bossDesc").textContent=bossText[$("bossPhase").value]};
+$("clearLog").onclick=()=>{state.log=["Combat log cleared."];save()};
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="callouts-combat-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("import").onclick=()=>$("importFile").click();$("importFile").onchange=async event=>{const file=event.target.files[0];if(!file)return;try{const backup=JSON.parse(await file.text());if(!backup)throw new Error("Empty backup");state=withDefaults(backup);renderMissionEditor();save();alert("Backup restored.")}catch(error){alert("That backup file could not be imported.")}finally{event.target.value=""}};
+$("resetAll").onclick=()=>{if(confirm("Permanently reset all four profiles, missions, universe assignments, threats, and combat data on this device?")){state=defaults();selected=0;renderMissionEditor();save()}};
+setupCommand();
+window.calloutsMulti?.init().catch(error=>{console.error("Callouts multiplayer initialization failed:",error);document.getElementById("connectionStatus").textContent="CONNECTION ERROR";});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
