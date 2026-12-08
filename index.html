@@ -54,7 +54,7 @@ body[data-role="player"] #combat .player-hidden-control{display:none!important}
 </style>
 <link rel="stylesheet" href="command.css">
 <link rel="stylesheet" href="nexus.css">
-<link rel="stylesheet" href="world-forge.css">\n<link rel="stylesheet" href="game-shell.css">
+<link rel="stylesheet" href="world-forge.css">\n<link rel="stylesheet" href="game-shell.css">\n<link rel="stylesheet" href="player-atlas.css">
 </head>
 <body>\n<div id="game-shell" hidden><canvas id="game-scene" aria-label="Interactive three-dimensional multiverse map"></canvas><div class="gx-intro" id="gxIntro"><div class="gx-intro-mark">✧</div><div class="gx-intro-kicker">MULTIVERSAL OPERATIONS NETWORK</div><h1>CALL OUTS<br><span>M.O.N.A.R.C.H.</span></h1><p>THE MULTIVERSE IS YOURS TO SHAPE.</p><button class="gx-primary" id="gxBegin" type="button">INITIALIZE CAMPAIGN &nbsp; →</button><div class="gx-intro-foot">SECURE CONNECTION ESTABLISHED · AWAITING AUTHORIZATION</div></div><div class="gx-vignette"></div><div class="gx-scan"></div>
 <header class="gx-topbar"><div class="gx-brand"><div class="gx-brand-mark">✧</div><span><strong>M.O.N.A.R.C.H.</strong><small>MULTIVERSAL OPERATIONS NETWORK</small></span></div><div class="gx-status"><i class="gx-pulse"></i><span id="gxUserRole">SECURE SESSION</span></div><div class="gx-top-actions"><button class="gx-icon-btn" id="gxAudio" type="button">AUDIO</button><button class="gx-icon-btn" id="gxSignOut" type="button">EXIT</button></div></header>
@@ -270,6 +270,7 @@ Confront the hostile Variant"></textarea><button class="btn" id="createAdventure
 <div class="card"><h2>OBJECTIVE TRACKER</h2><div class="grid"><input id="objectiveInput" placeholder="Add an objective..."><button class="btn" id="addObjective">ADD OBJECTIVE</button></div><div id="objectiveList"></div></div>
 <div class="card"><h2>MISSION ARCHIVE</h2><div id="missionArchive" class="muted">No archived operations.</div></div>
 </section>
+<section id="player-atlas" class="tabscreen"><div class="card"><p class="eyebrow">UNIVERSAL PORTALS // PLAYER ATLAS</p><h1>DISCOVERED REALITIES</h1><p class="muted">Explore destinations officially released by your Game Master. Classified locations remain outside your field of view.</p></div><div class="atlas-shell"><div class="atlas-panel"><h2>AUTHORIZED DESTINATIONS</h2><div class="atlas-list" id="playerAtlasList"><div class="atlas-empty">Establishing secure atlas connection…</div></div></div><div class="atlas-panel atlas-detail" id="playerAtlasDetail"><div class="atlas-orb">✧</div><h3>UNCHARTED SPACE</h3><p>Select a discovered destination to inspect its intelligence.</p></div></div></section>
 <section id="world-forge" class="tabscreen">
 <div class="card"><p class="eyebrow">UNIVERSAL PORTALS // WORLD FORGE</p><h1>Multiverse Cartography</h1><p class="muted">Build a persistent hierarchy: Universe → Galaxy → Solar System → Planet. GM-created worlds remain classified until deliberately released to the player atlas.</p><div id="worldForgeMessage" class="auth-message" hidden aria-live="polite"></div></div>
 <div class="worldforge-grid">
@@ -330,7 +331,7 @@ Confront the hostile Variant"></textarea><button class="btn" id="createAdventure
 <script src="encounter.js"></script>
 <script src="inventory.js"></script>
 <script src="nexus.js"></script>
-<script src="world-forge.js"></script>\n<script src="game-shell.js"></script>
+<script src="world-forge.js"></script>\n<script src="game-shell.js"></script>\n<script src="player-atlas.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const names=["PLAYER 1","PLAYER 2","PLAYER 3","PLAYER 4"];
