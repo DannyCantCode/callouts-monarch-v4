@@ -53,3 +53,15 @@ body.game-mode>.masthead,body.game-mode>.command-shell{display:none!important}
 .gx-intro-foot{margin-top:24px;color:#557b99;font:600 8px Orbitron;letter-spacing:.14em}
 @keyframes gxFloat{50%{transform:translateY(-8px);box-shadow:0 0 65px #3edfff77,inset 0 0 30px #3edfff55}}
 @media(max-width:600px){.gx-intro-kicker{font-size:8px;letter-spacing:.2em}.gx-intro-foot{font-size:7px}}
+
+#authGate{background:radial-gradient(ellipse at 50% 20%,rgba(22,73,111,.42),rgba(2,6,17,.97) 65%),repeating-linear-gradient(0deg,transparent 0 3px,rgba(91,220,255,.025) 4px,transparent 5px);backdrop-filter:blur(18px)}
+#authGate .auth-panel{width:min(100%,520px);background:linear-gradient(145deg,rgba(10,28,52,.97),rgba(4,11,24,.98));border:1px solid rgba(105,232,255,.48);border-radius:3px;padding:clamp(20px,5vw,34px);box-shadow:0 25px 100px #000c,0 0 50px #29bfe522,inset 0 0 40px #2bb8e70b}
+#authGate .auth-topline{color:#7cefff;font:700 9px Orbitron;letter-spacing:.22em}
+#authGate .auth-panel h1{font:800 clamp(24px,6vw,36px) Orbitron;letter-spacing:.13em;color:#e5fbff;text-shadow:0 0 22px #5bdfff55}
+#authGate .auth-panel h2{color:#8defff;font:700 11px Orbitron;letter-spacing:.16em}
+#authGate .auth-subtle{color:#91acc4;font:500 13px Rajdhani;line-height:1.5}
+#authGate .auth-panel label{color:#89b6d0;font:600 10px Orbitron;letter-spacing:.08em}
+#authGate .auth-panel input{background:#061326;border:1px solid #315b78;border-radius:2px;color:#e9faff;padding:13px}
+#authGate .auth-panel .btn{background:linear-gradient(100deg,#104865,#173b69);border:1px solid #5bcde9;border-radius:2px;color:#e9fcff;font:700 10px Orbitron;letter-spacing:.1em;padding:13px}
+#authGate .auth-panel .btn.secondary{background:#13233a;border-color:#42617c}
+#authGate .auth-message{border-radius:2px}
