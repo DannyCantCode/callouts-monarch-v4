@@ -115,24 +115,31 @@
     }
   }
 
-  async function createCampaign() {
-    const name = $("newCampaignName").value.trim() || "Callouts Campaign";
-    const button = $("createCampaignButton");
-    button.disabled = true;
-    try {
-      const { data, error } = await client.from("campaigns")
-        .insert({ name, created_by: session.user.id })
-        .select("id,name")
-        .single();
-      if (error) throw error;
-      campaign = data;
-      await resolveMembership();
-    } catch (error) {
-      message("membershipMessage", error.message || "Could not create campaign.", "error");
-    } finally {
-      button.disabled = false;
-    }
+async function createCampaign() {
+  const name = $("newCampaignName").value.trim() || "Callouts Campaign";
+  const button = $("createCampaignButton");
+  button.disabled = true;
+
+  try {
+    const { data: { user }, error: userError } = await client.auth.getUser();
+    if (userError) throw userError;
+    if (!user) throw new Error("No authenticated user found. Please sign in again.");
+
+    const { data, error } = await client.from("campaigns")
+      .insert({ name, created_by: user.id })
+      .select("id,name,created_by")
+      .single();
+
+    if (error) throw error;
+
+    campaign = data;
+    await resolveMembership();
+  } catch (error) {
+    message("membershipMessage", error.message || "Could not create campaign.", "error");
+  } finally {
+    button.disabled = false;
   }
+}}
 
   async function joinCampaign() {
     const code = $("inviteCode").value.trim();
