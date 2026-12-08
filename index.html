@@ -54,6 +54,7 @@ body[data-role="player"] #combat .player-hidden-control{display:none!important}
 </style>
 <link rel="stylesheet" href="command.css">
 <link rel="stylesheet" href="nexus.css">
+<link rel="stylesheet" href="world-forge.css">
 </head>
 <body>
 <div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authModeTitle">
@@ -264,6 +265,38 @@ Confront the hostile Variant"></textarea><button class="btn" id="createAdventure
 <div class="card"><h2>OBJECTIVE TRACKER</h2><div class="grid"><input id="objectiveInput" placeholder="Add an objective..."><button class="btn" id="addObjective">ADD OBJECTIVE</button></div><div id="objectiveList"></div></div>
 <div class="card"><h2>MISSION ARCHIVE</h2><div id="missionArchive" class="muted">No archived operations.</div></div>
 </section>
+<section id="world-forge" class="tabscreen">
+<div class="card"><p class="eyebrow">UNIVERSAL PORTALS // WORLD FORGE</p><h1>Multiverse Cartography</h1><p class="muted">Build a persistent hierarchy: Universe → Galaxy → Solar System → Planet. GM-created worlds remain classified until deliberately released to the player atlas.</p><div id="worldForgeMessage" class="auth-message" hidden aria-live="polite"></div></div>
+<div class="worldforge-grid">
+<div class="worldforge-card" id="worldForgeEditor">
+<h3>WORLD CREATION WORKSHOP</h3>
+<div class="worldforge-form-grid">
+<div><label for="worldForgeType">Location type</label><select id="worldForgeType"><option value="universe">Universe</option><option value="galaxy">Galaxy</option><option value="solar_system">Solar System</option><option value="planet">Planet</option></select></div>
+<div><label for="worldForgeParent">Parent location</label><select id="worldForgeParent"><option value="">Top-level universe</option></select></div>
+<div class="wide"><label for="worldForgeName">Designation</label><input id="worldForgeName" maxlength="100" placeholder="Name this location"></div>
+<div class="wide"><label for="worldForgeSummary">Overview</label><textarea id="worldForgeSummary" rows="2" placeholder="Short intelligence summary"></textarea></div>
+<div class="wide"><label for="worldForgeLore">World lore / intelligence</label><textarea id="worldForgeLore" rows="5" placeholder="History, inhabitants, factions, anomalies, landmarks..."></textarea></div>
+<div class="wide"><label for="worldForgeVisibilitySelect">Initial player visibility</label><select id="worldForgeVisibilitySelect"><option value="gm_only">GM classified — hidden from players</option><option value="public">Release to player atlas</option></select></div>
+</div>
+<div id="worldForgePlanetOptions" hidden>
+<h3 style="margin-top:18px">PROCEDURAL PLANET PARAMETERS</h3>
+<div class="worldforge-form-grid">
+<div><label for="worldForgeBiome">Environment</label><select id="worldForgeBiome"><option>Temperate terrestrial</option><option>Desert</option><option>Oceanic</option><option>Frozen tundra</option><option>Volcanic</option><option>Jungle</option><option>Gas giant</option><option>Crystal formations</option><option>Dimensional anomaly</option></select></div>
+<div><label for="worldForgeAtmosphere">Atmosphere</label><select id="worldForgeAtmosphere"><option>Breathable</option><option>Thin</option><option>Dense</option><option>Toxic</option><option>None</option><option>Unstable</option></select></div>
+<div><label for="worldForgeGravity">Gravity</label><select id="worldForgeGravity"><option>Earth-normal</option><option>Low</option><option>High</option><option>Extreme</option><option>Variable</option></select></div>
+<div><label for="worldForgeCivilization">Civilization</label><select id="worldForgeCivilization"><option>None confirmed</option><option>Tribal</option><option>Developing</option><option>Advanced</option><option>Spacefaring</option><option>Ancient / extinct</option><option>Unknown</option></select></div>
+<div><label for="worldForgeThreat">Threat assessment</label><select id="worldForgeThreat"><option>Unassessed</option><option>Low</option><option>Moderate</option><option>Severe</option><option>Critical</option><option>Existential</option></select></div>
+<div><label for="worldForgeResources">Primary resources</label><input id="worldForgeResources" placeholder="Generated resources"></div>
+<div><label for="worldForgeMoons">Orbital features</label><input id="worldForgeMoons" placeholder="Moons / rings"></div>
+<div><label for="worldForgeSeed">Generation seed</label><input id="worldForgeSeed" readonly placeholder="Generated seed"></div>
+</div>
+<button class="btn secondary" id="worldForgeGenerate" type="button" style="width:100%;margin-top:10px">GENERATE PLANET PROFILE</button>
+</div>
+<button class="btn" id="worldForgeCreate" type="button" style="width:100%;margin-top:14px">CHART LOCATION</button>
+</div>
+<div class="worldforge-card"><h3>CAMPAIGN WORLD ATLAS</h3><p class="muted">Select a location to inspect its overview, lore, environment, and visibility.</p><div id="worldForgeTree" class="worldforge-tree"></div><div id="worldForgeDetails" class="worldforge-details"><div class="worldforge-empty">Select a world to inspect its intelligence.</div></div></div>
+</div>
+</section>
 <section id="universes" class="tabscreen">
 <div class="card"><h2>UNIVERSE SELECTION PORTAL</h2><p class="muted">Select a fictional universe as a temporary combat-testing environment. These are destinations, not changes to Callouts canon.</p><div class="grid"><div><label>Universe</label><select id="universeSelect"><option>Star Wars</option><option>Marvel</option><option>DC</option><option>Dragon Ball</option><option>Naruto</option><option>One Piece</option><option>Bleach</option><option>My Hero Academia</option><option>One Punch Man</option><option>JoJo's Bizarre Adventure</option><option>Jujutsu Kaisen</option><option>Attack on Titan</option><option>Avatar: The Last Airbender</option><option>Invincible</option><option>Lord of the Rings</option><option>Transformers</option><option>Custom Universe</option></select></div><div><label>Assigned operative</label><select id="universePlayer"></select></div></div><label style="margin-top:10px">Test scenario / location</label><input id="universeScenario" placeholder="e.g. abandoned city, orbital station"><button class="btn" id="assignUniverse" style="width:100%;margin-top:10px">AUTHORIZE TEST ENVIRONMENT</button><div id="universeAssignments" style="margin-top:12px"></div></div>
 </section>
@@ -292,6 +325,7 @@ Confront the hostile Variant"></textarea><button class="btn" id="createAdventure
 <script src="encounter.js"></script>
 <script src="inventory.js"></script>
 <script src="nexus.js"></script>
+<script src="world-forge.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const names=["PLAYER 1","PLAYER 2","PLAYER 3","PLAYER 4"];
