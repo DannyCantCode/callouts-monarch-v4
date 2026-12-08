@@ -204,6 +204,7 @@
       await loadOwnCharacter();
     }
     subscribeRealtime();
+    window.dispatchEvent(new CustomEvent("callouts:ready"));
   }
 
   function safeSharedSnapshot(source) {
@@ -591,6 +592,7 @@
         document.body.removeAttribute("data-role");
         showGate("auth");
         setConnection("SIGN IN REQUIRED", false);
+        window.dispatchEvent(new CustomEvent("callouts:signedout"));
       }
     });
     if (session) await resolveMembership();
@@ -610,6 +612,7 @@
     getPlayerSlot: () => member?.player_slot || null,
     isReady: () => !!(client && session && member && campaign),
     getCampaign: () => campaign,
+    getContext: () => ({ client, session, member, campaign, role }),
     submitAdventureRequest,
     getPlayerAlert: () => playerAlertText,
     refreshPlayerViews: () => { window.render?.(); }

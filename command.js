@@ -43,7 +43,7 @@ function openCommandScreen(focusHeading = false) {
   const currentRole = window.calloutsMulti?.getRole?.();
   const ownSlot = window.calloutsMulti?.getPlayerSlot?.();
   if (currentRole === "player" && ownSlot) {
-    const allowed = new Set(["dashboard", "player-home", "threats", "team", "combat", "solo", "team-adventures", `player-${ownSlot}`]);
+    const allowed = new Set(["dashboard", "player-home", "threats", "team", "combat", "solo", "team-adventures", "allies", "transformations", "adventures", `player-${ownSlot}`]);
     if (!allowed.has(requested)) {
       requested = "player-home";
       history.replaceState(null, "", `${location.pathname}${location.search}#player-home`);
@@ -57,6 +57,7 @@ function openCommandScreen(focusHeading = false) {
   if (player || currentRole === "player") renderPlayerPortal();
   if (currentRole === "player") renderPlayerHome();
   markActiveLinks(player ? requested : active.id);
+  window.calloutsMusic?.onTabChange?.(player ? requested : active.id);
   if (focusHeading) {
     const heading = active.querySelector("h1, h2");
     heading.tabIndex = -1;
@@ -72,10 +73,12 @@ function renderPlayerPortal() {
   const assignment = state.universes.find(entry => Number.isInteger(entry.playerSlot) ? entry.playerSlot === portalSlot : entry.player === player.name);
   $("portalCallsign").textContent = `PERSONNEL / OPERATIVE ${operativeNumber(portalSlot)}`;
   $("portalName").textContent = player.name;
-  $("portalVitals").innerHTML = `<div class="stat"><span class="eyebrow">HP</span><b>${player.hp}/${player.maxHp}</b></div><div class="stat"><span class="eyebrow">FOCUS</span><b>${player.focus}</b></div>`;
-  $("portalHealth").innerHTML = healthBar(player);
-  $("portalStatus").textContent = [player.hp === 0 && "Incapacitated", ...player.status].filter(Boolean).join(" · ") || "No status effects.";
-  $("portalAttributes").innerHTML = Object.entries(player.stats).map(([attribute, score]) => {
+  const effective = window.calloutsExpansion?.effectiveVitals?.(portalSlot+1,player) || {hp:player.hp,maxHp:player.maxHp,focus:player.focus};
+  const effectiveStats = window.calloutsExpansion?.effectiveStats?.(portalSlot+1,player.stats) || player.stats;
+  $("portalVitals").innerHTML = `<div class="stat"><span class="eyebrow">HP</span><b>${effective.hp}/${effective.maxHp}</b></div><div class="stat"><span class="eyebrow">FOCUS</span><b>${effective.focus}</b></div>`;
+  $("portalHealth").innerHTML = `<span style="width:${Math.max(0,Math.min(100,effective.hp/Math.max(1,effective.maxHp)*100))}%"></span>`;
+  $("portalStatus").textContent = [effective.hp === 0 && "Incapacitated", ...player.status].filter(Boolean).join(" · ") || "No status effects.";
+  $("portalAttributes").innerHTML = Object.entries(effectiveStats).map(([attribute, score]) => {
     const bonus = mod(score);
     return `<div class="stat"><span class="eyebrow">${esc(attribute)}</span><b>${esc(score)}</b><span class="muted">${bonus === null ? "GM scaling" : `+${bonus} mod`}</span></div>`;
   }).join("");
@@ -88,7 +91,8 @@ function renderPlayerHome() {
   if (!slot) return;
   const player = state.players[slot - 1];
   if (!player) return;
-  $("homeCharacterSummary").innerHTML = `<div class="stat"><span class="eyebrow">OPERATIVE</span><b>${esc(player.name)}</b></div><div class="stat"><span class="eyebrow">HEALTH</span><b>${player.hp}/${player.maxHp} HP</b></div><div class="stat"><span class="eyebrow">FOCUS</span><b>${player.focus}</b></div>`;
+  const effective = window.calloutsExpansion?.effectiveVitals?.(slot,player) || {hp:player.hp,maxHp:player.maxHp,focus:player.focus};
+  $("homeCharacterSummary").innerHTML = `<div class="stat"><span class="eyebrow">OPERATIVE</span><b>${esc(player.name)}</b></div><div class="stat"><span class="eyebrow">HEALTH</span><b>${effective.hp}/${effective.maxHp} HP</b></div><div class="stat"><span class="eyebrow">FOCUS</span><b>${effective.focus}</b></div>`;
   $("homeCharacterStatuses").innerHTML = player.status.length ? `<b>ACTIVE STATUS EFFECTS</b><p>${player.status.map(esc).join(" · ")}</p>` : "No active status effects.";
   const mission = state.missions;
   $("homeMissionSummary").innerHTML = mission.name ? `<b>${esc(mission.name)}</b><div class="muted">${esc(mission.status)}</div><p>${esc(mission.brief)}</p>` : "No active mission assigned.";
@@ -264,7 +268,8 @@ function setupCommand() {
     }
     soundEnabled = !soundEnabled;
     button.setAttribute("aria-pressed", String(soundEnabled));
-    button.textContent = `Sound: ${soundEnabled ? "On" : "Off"}`;
+    button.textContent = `Audio: ${soundEnabled ? "On" : "Off"}`;
+    window.calloutsMusic?.setEnabled?.(soundEnabled);
   };
   window.addEventListener("hashchange", () => { openCommandScreen(true); restrictPlayerCalculator(); });
   $("requestSolo")?.addEventListener("click", async () => { const msg=$("soloConcept").value.trim(); if(!msg){$("soloRequestMessage").textContent="Describe the adventure you want to request.";$("soloRequestMessage").hidden=false;return;} const result=await window.calloutsMulti?.submitAdventureRequest?.("Solo Adventure",1,msg); $("soloRequestMessage").textContent=result?.error || "Solo adventure request sent to the GM.";$("soloRequestMessage").className=`auth-message ${result?.error?"error":"success"}`;$("soloRequestMessage").hidden=false;if(!result?.error)$("soloConcept").value=""; });

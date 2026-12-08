@@ -74,3 +74,31 @@ Personal status alerts update in-app when the GM changes the player’s status e
 SUPABASE STEP FOR PLAYER STATUS ALERTS
 --------------------------------------
 After deploying these files, run PLAYER_FEATURES_MIGRATION.sql once in the Supabase SQL Editor. It only adds the existing characters table to the Supabase Realtime publication; it does not change table data or row-level security. Do not rerun the older multiplayer or GM password migrations.
+
+M.O.N.A.R.C.H. EXPANSION — ALLIES, TRANSFORMATIONS, MUSIC & ADVENTURES
+---------------------------------------------------------------------
+This expansion builds on the working V4 Player Hub. It adds:
+- Private Personal Allies Index rows per operative. Only the assigned player and GM can read them. GM assigns allies from the initial roster (David Martinez, Rebecca, Sophia, John, Hinata) or types additional names. Relationship scores are 1–100 with descriptive relationship tiers.
+- A separate campaign-wide Team Allies index visible to all members.
+- GM-assigned transformations per operative, with STR/AGI/INT/WIL/CTL bonuses, temporary HP/Focus bonuses, title color, font, glow, and GM-recorded requirements. Base stats remain unchanged; active attribute bonuses are applied to the existing attack/initiative modifier calculations.
+- Private MP3 campaign library in Supabase Storage (25 MB per track). GM assigns main-menu music, individual tab music, and event music. Tab music is local to each player's own navigation; event music (battle, boss phases, transformation, ultimate, convergence, victory, defeat) is synchronized campaign-wide.
+- Per-device Audio On/Off and volume controls. Each player must enable audio once in their browser. This is required by iOS/Safari autoplay restrictions; muted/disabled players do not affect other players.
+- A first playable adventure loop: GM launches an adventure with exploration/combat/boss scenes, appends scenes, advances the story, reviews player decisions, and records rewards/injuries/persistent consequences. Players assigned to the adventure see scenes and shared team decisions and can submit choices. Existing combat calculator, turn controls, status effects, and boss phase tools remain the GM's resolution tools; this is not yet a fully automated virtual tabletop.
+
+REQUIRED EXPANSION DATABASE MIGRATION
+-------------------------------------
+1. Keep the existing V4 database and all existing migrations. Do not drop tables, reset the project, disable RLS, or rerun old setup migrations.
+2. In Supabase Dashboard > SQL Editor, run MONARCH_EXPANSION_MIGRATION.sql once, after V4_MULTIPLAYER_MIGRATION.sql, GM_PASSWORD_MIGRATION.sql, and PLAYER_FEATURES_MIGRATION.sql have already been applied.
+3. The expansion migration creates campaign-scoped tables and a private Storage bucket named monarch-campaign-music. It adds RLS policies and realtime publication entries. It does not delete or rewrite existing campaigns, memberships, characters, or campaign snapshots.
+4. Only after the SQL migration succeeds, upload the updated website files from this ZIP to the existing GitHub repository root and let Netlify redeploy.
+5. Test with the GM account first. Open M.O.N.A.R.C.H. Expansion, assign one test ally and one transformation, upload a short MP3, assign it to Home Hub and the Transformation event, and save. Then test with one player account before inviting everyone.
+6. On each player device, tap Audio: Off once to enable playback. Each player's volume setting is independent. The GM's event music then synchronizes to connected players who have enabled audio.
+
+IMPORTANT LIMITS / SAFE OPERATION
+---------------------------------
+- MP3s are stored in a private campaign-scoped Supabase Storage bucket, not in the website ZIP. Uploading music does not require a Netlify redeploy.
+- Main-menu and tab music follow each individual player's current page. GM-triggered event music overrides tab music for the campaign until the GM stops it; then each player returns to the music assigned to their current page.
+- iOS/Safari may block autoplay until the player taps the Audio control. This is a browser restriction, not a campaign permission issue.
+- The adventure engine currently supports scenes, choices, GM scene advancement, shared decisions, and recorded outcomes. The GM still resolves dice, combat, damage, status effects, and character changes with the existing campaign tools.
+- Personal ally relationship data is not written into campaign_shared_state. Players cannot directly edit their ally scores or transformation definitions.
+- Keep a copy of the previous working V4 deployment and the current ZIP as rollback backups. If the SQL migration reports an error, stop before deploying and share the exact error; do not disable Row Level Security as a workaround.
