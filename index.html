@@ -53,6 +53,7 @@ body[data-role="player"] #combat .player-hidden-control{display:none!important}
 @media(max-width:600px){.invite-slots{grid-template-columns:1fr}.auth-panel{padding:17px}.mast-tools{gap:6px}.mast-tools .connection{display:none}#musicVolume{max-width:62px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <link rel="stylesheet" href="command.css">
+<link rel="stylesheet" href="nexus.css">
 </head>
 <body>
 <div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authModeTitle">
@@ -98,6 +99,7 @@ body[data-role="player"] #combat .player-hidden-control{display:none!important}
 <div class="command-shell">
 <nav id="nav" aria-label="Command navigation">
   <div class="nav-group"><div class="nav-label">01 / OPERATIONS</div>
+    <a href="#nexus" data-tab="nexus">Holographic Nexus</a>
     <a href="#dashboard" data-tab="dashboard" aria-current="page">Command Center</a><a href="#missions" data-tab="missions">Mission Control</a><a href="#universes" data-tab="universes">Universe Portal</a><a href="#threats" data-tab="threats">Threat Database</a>
   </div>
   <div class="nav-group"><div class="nav-label">02 / TACTICAL</div>
@@ -107,6 +109,7 @@ body[data-role="player"] #combat .player-hidden-control{display:none!important}
     <a href="#roster" data-tab="roster">Player Dossiers</a><div id="navPlayers" class="nav-players"></div><a href="#expansion" data-tab="expansion">M.O.N.A.R.C.H. Expansion</a><a href="#rules" data-tab="rules">Rules & Backup</a>
   </div>
   <div class="nav-group player-navigation" aria-label="Player navigation">
+    <a href="#nexus" data-tab="nexus">Holographic Nexus</a>
     <a href="#dashboard" data-tab="dashboard">Command Center</a>
     <a href="#player-home" data-tab="player-home">Home Hub</a>
     <a href="#player-1" id="playerOwnCharacterLink" data-tab="player-own">My Character</a>
@@ -121,7 +124,45 @@ body[data-role="player"] #combat .player-hidden-control{display:none!important}
   </div>
 </nav>
 <main id="main" tabindex="-1">
-<section id="dashboard" class="tabscreen active">
+<section id="nexus" class="tabscreen nexus-screen">
+  <div class="nexus-heading">
+    <div><p class="eyebrow">M.O.N.A.R.C.H. // NEXUS AUTHORITY</p><h1>HOLOGRAPHIC NEXUS TABLE</h1><p>Your multiversal command interface. Select a cluster to inspect its destination and enter an existing operations system.</p></div>
+    <span class="nexus-status">NEXUS ARRAY // ONLINE</span>
+  </div>
+  <div class="nexus-layout">
+    <div class="nexus-table-wrap" aria-label="Interactive holographic multiverse navigation table">
+      <div class="nexus-readout">NEXUS CARTOGRAPHY<br>SECTOR 00 / MULTIVERSE</div>
+      <div class="nexus-orbit-stage">
+        <div class="nexus-orbit-plane">
+          <div class="nexus-core"><div><span>✧</span>M.O.N.A.R.C.H.<br>CORE</div></div>
+          <button class="nexus-node" type="button" data-node="worlds" aria-pressed="true"><span class="node-icon">✧</span>UNIVERSAL<br>PORTALS</button>
+          <button class="nexus-node" type="button" data-node="missions" aria-pressed="false"><span class="node-icon">⌖</span>MISSION<br>OPERATIONS</button>
+          <button class="nexus-node" type="button" data-node="personnel" aria-pressed="false"><span class="node-icon">♙</span>PERSONNEL</button>
+          <button class="nexus-node" type="button" data-node="arsenal" aria-pressed="false"><span class="node-icon">⚔</span>ARMORY &<br>THREATS</button>
+          <button class="nexus-node" type="button" data-node="citadel" aria-pressed="false"><span class="node-icon">⌂</span>CITADEL</button>
+          <button class="nexus-node" type="button" data-node="chronicle" aria-pressed="false"><span class="node-icon">◈</span>LIVING<br>CHRONICLE</button>
+        </div>
+      </div>
+      <div class="nexus-coordinates">HOLOGRAM LINK: STABLE<br>TACTICAL OVERLAY: ACTIVE</div>
+    </div>
+    <aside class="nexus-detail" aria-live="polite">
+      <div class="detail-tag" id="nexusDetailTag">WORLD FORGE // MULTIVERSE</div>
+      <div class="detail-symbol" id="nexusDetailSymbol">✧</div>
+      <h2 id="nexusDetailTitle">Universal Portals</h2>
+      <p id="nexusDetailCopy">Explore known universes and prepare the foundations for galaxy and planet creation.</p>
+      <a class="btn" id="nexusDetailAction" href="#universes">OPEN UNIVERSE PORTAL</a>
+    </aside>
+  </div>
+  <div class="nexus-cluster-list" aria-label="Direct system access">
+    <a class="nexus-cluster" href="#combat"><span class="cluster-icon">◉</span><span><b>Combat Systems</b><small>Encounters & turn resolution</small></span></a>
+    <a class="nexus-cluster" href="#team"><span class="cluster-icon">♧</span><span><b>Team Resources</b><small>Momentum & squad status</small></span></a>
+    <a class="nexus-cluster" href="#expansion"><span class="cluster-icon">♫</span><span><b>Audio & Expansion</b><small>Music, allies & progression</small></span></a>
+    <a class="nexus-cluster" href="#missions"><span class="cluster-icon">⌖</span><span><b>Mission Control</b><small>Assignments & objectives</small></span></a>
+    <a class="nexus-cluster" href="#threats"><span class="cluster-icon">⚠</span><span><b>Threat Intelligence</b><small>Known threats & dossiers</small></span></a>
+    <a class="nexus-cluster" href="#roster"><span class="cluster-icon">♙</span><span><b>Personnel Dossiers</b><small>Operatives & character profiles</small></span></a>
+  </div>
+</section>
+<section id="dashboard" class="tabscreen">
   <div class="player-alert" id="dashboardPlayerAlert" hidden aria-live="assertive"></div>
   <div class="command-hero">
     <div class="hero-copy"><p class="eyebrow">NEXUS AUTHORITY // OPERATIONS DECK</p><h1 tabindex="-1">M.O.N.A.R.C.H.<br><span>Command Center</span></h1><p>Multiversal Oversight &amp; Nexus Authority for Reality Control and Harmony</p><div class="hero-links"><a class="btn" href="#combat">Open Combat Calculator <span aria-hidden="true">↗</span></a><a class="btn secondary" href="#gm">GM Command <span aria-hidden="true">↗</span></a></div></div>
@@ -250,6 +291,7 @@ Confront the hostile Variant"></textarea><button class="btn" id="createAdventure
 <script src="expansion.js"></script>
 <script src="encounter.js"></script>
 <script src="inventory.js"></script>
+<script src="nexus.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const names=["PLAYER 1","PLAYER 2","PLAYER 3","PLAYER 4"];
