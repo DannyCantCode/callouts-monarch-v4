@@ -3,7 +3,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const nodes = {
-    worlds:{title:"Universal Portals",tag:"WORLD FORGE // MULTIVERSE",symbol:"✧",description:"Explore known universes, inspect worlds, and prepare the foundations for galaxy and planet creation. The existing Universe Portal remains connected while the full World Forge is developed.",destination:"universes",action:"OPEN UNIVERSE PORTAL"},
+    worlds:{title:"Universal Portals",tag:"WORLD FORGE // MULTIVERSE",symbol:"✧",description:"Explore known universes, inspect worlds, and prepare the foundations for galaxy and planet creation. The existing Universe Portal remains connected while the full World Forge is developed.",destination:"world-forge",action:"OPEN WORLD FORGE"},
     missions:{title:"Mission Operations",tag:"DEPLOYMENT // OPERATIONS",symbol:"⌖",description:"Review mission assignments, objectives, deployment information, and active operations using the existing Mission Control systems.",destination:"missions",action:"OPEN MISSION CONTROL"},
     personnel:{title:"Personnel Division",tag:"OPERATIVES // ALLIES",symbol:"♙",description:"Access operative dossiers, team resources, allies, and character progression. Future personnel facilities will grow from this cluster.",destination:"roster",action:"OPEN PERSONNEL DOSSIERS"},
     arsenal:{title:"Armory & Threat Intelligence",tag:"EQUIPMENT // THREAT INDEX",symbol:"⚔",description:"Inspect registered threats and GM-authored equipment, abilities, armor, weapons, and transformations. Existing inventory and encounter systems stay intact.",destination:"threats",action:"OPEN THREAT DATABASE"},
