@@ -1,4 +1,4 @@
-const CACHE = "callouts-monarch-v4-rpg-shell-v11";
+const CACHE = "callouts-monarch-v4-rpg-shell-v12";
 const ASSETS = ["./", "./index.html", "./command.css", "./command.js", "./multiplayer.js", "./expansion.js", "./encounter.js", "./inventory.js", "./nexus.css", "./nexus.js", "./world-forge.css", "./world-forge.js", "./game-shell.css", "./game-shell.js", "./player-atlas.css", "./player-atlas.js", "./supabase-config.js", "./manifest.webmanifest", "./icon.svg"];
 const urls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 
