@@ -1,10 +1,10 @@
 {
-  "name": "Callouts M.O.N.A.R.C.H. Command Center",
-  "short_name": "Callouts",
+  "name": "Callouts M.O.N.A.R.C.H. — Multiverse RPG",
+  "short_name": "M.O.N.A.R.C.H.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#090a0f",
   "theme_color": "#0b0b10",
-  "description": "M.O.N.A.R.C.H. multiversal operations and four-player combat command center",
+  "description": "M.O.N.A.R.C.H. immersive multiplayer multiverse RPG campaign",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }
