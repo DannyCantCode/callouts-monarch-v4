@@ -74,3 +74,19 @@ body.game-mode>.masthead,body.game-mode>.command-shell{display:none!important}
 .gx-warp-ring-two{width:min(78vw,570px);border-color:rgba(159,119,255,.48);animation-delay:.25s;animation-direction:reverse}
 .gx-warp-label{position:relative;z-index:1;color:#d8fbff;font:700 10px Orbitron;letter-spacing:.3em;text-shadow:0 0 20px #5eeaff}
 @keyframes gxSpin{to{transform:rotate(360deg)}}@keyframes gxWarp{50%{transform:scale(1.08);opacity:.55}}
+
+.gx-citadel-view{position:absolute;inset:0;z-index:6;overflow:hidden;background:linear-gradient(180deg,rgba(2,8,20,.1),rgba(2,8,20,.8));}
+.gx-citadel-view[hidden]{display:none}
+.gx-citadel-head{position:absolute;z-index:2;top:calc(82px + env(safe-area-inset-top));left:clamp(14px,3vw,40px);right:clamp(14px,3vw,40px);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.gx-citadel-head h2{font:800 clamp(24px,4vw,42px) Orbitron;letter-spacing:.12em;margin:7px 0;color:#e7fcff;text-shadow:0 0 25px #4edfff66}
+.gx-citadel-head p{color:#91aec6;font-size:14px;max-width:330px;margin:0}
+.gx-citadel-detail{position:absolute;z-index:2;right:clamp(14px,3vw,40px);top:35%;width:min(285px,29vw);padding:16px;background:rgba(5,16,34,.78);border:1px solid #63ddff55;backdrop-filter:blur(10px);box-shadow:0 15px 55px #0008}
+.gx-citadel-detail>span{font:700 8px Orbitron;color:#76eaff;letter-spacing:.2em}
+.gx-citadel-detail h3{font:700 18px Orbitron;color:#e3fbff;margin:10px 0}
+.gx-citadel-detail p{color:#9ab5cb;font-size:13px;line-height:1.4}
+.gx-citadel-nav{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:min(850px,calc(100% - 28px));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.gx-citadel-nav button{min-height:60px;padding:9px 6px;background:linear-gradient(145deg,rgba(10,29,52,.94),rgba(3,11,25,.94));border:1px solid #4a7b98;color:#dffaff;text-align:center}
+.gx-citadel-nav button[aria-pressed=true]{border-color:#77efff;box-shadow:0 0 20px #4ceaff33;background:linear-gradient(145deg,#124361,#091c35)}
+.gx-citadel-nav b{display:block;font:700 8px Orbitron;letter-spacing:.07em}.gx-citadel-nav span{display:block;color:#76eaff;font-size:18px;margin-bottom:4px}
+#game-shell.gx-citadel-mode .gx-left,#game-shell.gx-citadel-mode .gx-right,#game-shell.gx-citadel-mode .gx-bottom,#game-shell.gx-citadel-mode .gx-hint{display:none}
+@media(max-width:700px){.gx-citadel-head{top:calc(72px + env(safe-area-inset-top))}.gx-citadel-head p{font-size:11px;max-width:190px}.gx-citadel-detail{top:auto;bottom:calc(118px + env(safe-area-inset-bottom));right:12px;width:48%;padding:11px}.gx-citadel-detail h3{font-size:14px}.gx-citadel-detail p{font-size:11px}.gx-citadel-nav{grid-template-columns:repeat(3,minmax(0,1fr));bottom:calc(9px + env(safe-area-inset-bottom));gap:5px}.gx-citadel-nav button{min-height:43px;padding:5px}.gx-citadel-nav span{font-size:13px;margin:0}.gx-citadel-nav b{font-size:7px}}
