@@ -14,6 +14,8 @@ create table if not exists public.campaign_worlds (
   created_by uuid not null references auth.users(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  constraint campaign_worlds_id_campaign_unique unique (id, campaign_id),
+  constraint campaign_worlds_parent_campaign_fk foreign key (parent_id, campaign_id) references public.campaign_worlds(id, campaign_id) on delete cascade,
   constraint campaign_worlds_parent_type_check check (
     (world_type = 'universe' and parent_id is null) or
     (world_type <> 'universe' and parent_id is not null)
