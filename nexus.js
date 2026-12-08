@@ -13,10 +13,15 @@
   function selectNode(key){
     const item=nodes[key]; if(!item)return;
     document.querySelectorAll(".nexus-node").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.node===key)));
+    const role=window.calloutsMulti?.getRole?.();
+    const slot=window.calloutsMulti?.getPlayerSlot?.();
+    const playerDestinations={worlds:"player-home",missions:"adventures",personnel:slot?("player-"+slot):"player-home",arsenal:"threats",citadel:"player-home",chronicle:"player-home"};
+    const destination=role==="player"?(playerDestinations[key]||"player-home"):item.destination;
     const symbol=$("nexusDetailSymbol"),tag=$("nexusDetailTag"),title=$("nexusDetailTitle"),copy=$("nexusDetailCopy"),action=$("nexusDetailAction");
     if(!symbol||!tag||!title||!copy||!action)return;
     symbol.textContent=item.symbol;tag.textContent=item.tag;title.textContent=item.title;copy.textContent=item.description;
-    action.textContent=item.action;action.href="#"+item.destination;
+    action.textContent=role==="player"?(key==="arsenal"?"OPEN THREAT DATABASE":key==="personnel"?"OPEN MY CHARACTER":"OPEN PLAYER HUB"):item.action;
+    action.href="#"+destination;
   }
   function init(){
     document.querySelectorAll(".nexus-node").forEach(button=>button.addEventListener("click",()=>selectNode(button.dataset.node)));
