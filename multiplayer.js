@@ -20,6 +20,9 @@
   let applyingRemote = false;
   let authMode = "signin";
   let latestActions = [];
+  let characterChannel = null;
+  let previousOwnStatus = null;
+  let playerAlertText = "";
 
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -197,7 +200,7 @@
       await loadActionQueue();
       await renderInviteSlots();
     } else {
-      location.hash = `#player-${member.player_slot}`;
+      location.hash = "#player-home";
       await loadOwnCharacter();
     }
     subscribeRealtime();
@@ -225,7 +228,7 @@
         archive: []
       },
       universes: Array.isArray(source.universes) ? source.universes : [],
-      threats: []
+      threats: (Array.isArray(source.threats) ? source.threats : []).filter(t => t && t.public === true).map(t => ({ name:String(t.name||"Unknown threat"), type:String(t.type||"Unknown"), level:String(t.level||"Unassessed"), notes:String(t.notes||""), public:true }))
     };
   }
 
@@ -233,6 +236,7 @@
     const safe = safeSharedSnapshot(source);
     // Only callsigns and campaign-wide public telemetry are shared here.
     // Player attribute/HP records are delivered from the row protected by owner_id.
+    safe.threats = (Array.isArray(source.threats) ? source.threats : []).filter(t => t && t.public === true).map(t => ({ name:String(t.name||"Unknown threat"), type:String(t.type||"Unknown"), level:String(t.level||"Unassessed"), notes:String(t.notes||""), public:true }));
     safe.players = source.players.map((player, index) => ({
       name: String(player.name || SLOT_NAMES[index]),
       stats: { ...DEFAULT_STATS }, hp: 100, maxHp: 100, focus: 5, status: []
@@ -279,14 +283,23 @@
     if (error) throw error;
     if (data && window.state?.players?.[member.player_slot - 1]) {
       const p = window.state.players[member.player_slot - 1];
+      const nextStatus = Array.isArray(data.status) ? data.status : [];
+      if (previousOwnStatus !== null) {
+        const added = nextStatus.filter(effect => !previousOwnStatus.includes(effect));
+        const removed = previousOwnStatus.filter(effect => !nextStatus.includes(effect));
+        if (added.length) { playerAlertText = `STATUS ALERT · ${added.join(", ")}${added.length===1?" has":" have"} been applied to your operative.`; try { if ("Notification" in window && Notification.permission === "granted") new Notification("M.O.N.A.R.C.H. Status Alert", { body: playerAlertText }); } catch (_) {} }
+        else if (removed.length) playerAlertText = `STATUS UPDATE · ${removed.join(", ")} ${removed.length===1?"has":"have"} expired or been removed.`;
+      }
+      previousOwnStatus = [...nextStatus];
       p.name = data.display_name || p.name;
       p.stats = { ...DEFAULT_STATS, ...(data.stats || {}) };
       p.hp = Number(data.hp);
       p.maxHp = Number(data.max_hp);
       p.focus = Number(data.focus);
-      p.status = Array.isArray(data.status) ? data.status : [];
+      p.status = nextStatus;
       localStorage.setItem("calloutsCombatV1", JSON.stringify(window.state));
       window.render?.();
+      if (window.calloutsMulti?.getRole?.() === "player") window.calloutsMulti.refreshPlayerViews?.();
     }
   }
 
@@ -363,6 +376,9 @@
     const playerActionCard = $("playerActionCard");
     if (playerActionCard) playerActionCard.hidden = role !== "player";
     if (role === "player") {
+      window.restrictPlayerCalculator?.();
+      const ownLink = $("playerOwnCharacterLink");
+      if (ownLink) ownLink.href = `#player-${member.player_slot}`;
       $("portalCombat").hidden = true;
       $("portalEdit").hidden = true;
       $("portalPlayers").innerHTML = `<span class="portal-self">YOUR SECURE PORTAL · OPERATIVE ${String(member.player_slot).padStart(2, "0")}</span>`;
@@ -438,6 +454,21 @@
     }
   }
 
+  async function submitAdventureRequest(kind, partySize, description) {
+    if (role !== "player") return { error: "Only player accounts can submit adventure requests." };
+    try {
+      const count = Math.max(1, Math.min(kind === "Solo Adventure" ? 1 : 4, Number(partySize) || 1));
+      const { error } = await client.from("player_actions").insert({
+        campaign_id: campaign.id,
+        player_id: session.user.id,
+        action_type: kind,
+        payload: { message: description, player_slot: member.player_slot, party_size: count }
+      });
+      if (error) throw error;
+      return { ok: true };
+    } catch (error) { return { error: error.message || "Could not submit the adventure request." }; }
+  }
+
   async function loadActionQueue() {
     if (role !== "gm") return;
     const { data, error } = await client.from("player_actions")
@@ -456,7 +487,8 @@
     const pending = latestActions.filter(action => action.status === "pending");
     host.innerHTML = pending.length ? pending.map(action => {
       const slot = action.payload?.player_slot ? ` · Operative ${action.payload.player_slot}` : "";
-      return `<article class="action-request"><div class="row"><b>${esc(action.action_type)}${slot}</b><span class="pill pending">PENDING</span></div><p>${esc(action.payload?.message || "No message attached.")}</p><div class="muted">${new Date(action.created_at).toLocaleString()}</div><div class="actions"><button class="btn green" data-action-status="approved" data-action-id="${esc(action.id)}">MARK APPROVED</button><button class="btn danger" data-action-status="rejected" data-action-id="${esc(action.id)}">REJECT</button></div></article>`;
+      const party = action.payload?.party_size ? ` · ${action.payload.party_size} operative${action.payload.party_size===1?"":"s"}` : "";
+      return `<article class="action-request"><div class="row"><b>${esc(action.action_type)}${slot}${party}</b><span class="pill pending">PENDING</span></div><p>${esc(action.payload?.message || "No message attached.")}</p><div class="muted">${new Date(action.created_at).toLocaleString()}</div><div class="actions"><button class="btn green" data-action-status="approved" data-action-id="${esc(action.id)}">MARK APPROVED</button><button class="btn danger" data-action-status="rejected" data-action-id="${esc(action.id)}">REJECT</button></div></article>`;
     }).join("") : `<p class="muted">No pending player actions.</p>`;
     host.querySelectorAll("[data-action-status]").forEach(button => button.addEventListener("click", async () => {
       button.disabled = true;
@@ -492,6 +524,7 @@
     if (realtimeChannel) client.removeChannel(realtimeChannel);
     if (actionChannel) client.removeChannel(actionChannel);
     if (membershipChannel) client.removeChannel(membershipChannel);
+    if (characterChannel) client.removeChannel(characterChannel);
     realtimeChannel = client.channel(`callouts-shared-${campaign.id}`)
       .on("postgres_changes", {
         event: "UPDATE", schema: "public", table: role === "gm" ? "campaign_state" : "campaign_shared_state",
@@ -508,6 +541,11 @@
         if (status === "SUBSCRIBED") setConnection(role === "gm" ? "GM SECURE LINK · LIVE" : "OPERATIVE LINK · LIVE", true);
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setConnection("LIVE LINK INTERRUPTED", false);
       });
+    if (role === "player") {
+      characterChannel = client.channel(`callouts-character-${session.user.id}`)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "characters", filter: `owner_id=eq.${session.user.id}` }, () => loadOwnCharacter().catch(error => console.error("Character status update failed:", error)))
+        .subscribe();
+    }
     if (role === "gm") {
       actionChannel = client.channel(`callouts-actions-${campaign.id}`)
         .on("postgres_changes", {
@@ -571,6 +609,9 @@
     getRole: () => role,
     getPlayerSlot: () => member?.player_slot || null,
     isReady: () => !!(client && session && member && campaign),
-    getCampaign: () => campaign
+    getCampaign: () => campaign,
+    submitAdventureRequest,
+    getPlayerAlert: () => playerAlertText,
+    refreshPlayerViews: () => { window.render?.(); }
   };
 })();

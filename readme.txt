@@ -3,7 +3,8 @@ CALLOUTS | M.O.N.A.R.C.H. COMMAND CENTER — V4 MULTIPLAYER BETA
 WHAT IS INCLUDED
 - Preserves the V3 M.O.N.A.R.C.H. dashboard, GM Command Center, Mission Control, Universe Selection Portal, Threat Database, four Player Portals and original combat calculator.
 - Supabase email/password authentication.
-- GM campaign creation and one-time, seven-day player invitation codes for four player slots.
+- GM campaign creation is protected by a private server-side GM master password.
+- One-time, seven-day player invitation codes for four player slots; players cannot create campaigns or self-assign the GM role.
 - Separate GM-only campaign snapshot and player-safe shared snapshot.
 - Player accounts can read only their own character row and submit action requests to the GM.
 - GM can view/review player action requests and control campaign state.
@@ -17,25 +18,35 @@ IMPORTANT: THIS IS A MULTIPLAYER BETA, NOT A FINISHED VIRTUAL TABLETOP
 - Only one active campaign membership per account is supported in this release.
 - The project has not been deployed to your Netlify site by this ZIP. Test it as a separate deploy/preview first.
 
-REQUIRED SUPABASE SETUP
+REQUIRED SUPABASE SETUP — IMPORTANT ORDER
 1. Your original V3 database setup should already have created: campaigns, campaign_members, characters, campaign_state, player_actions, plus the is_campaign_member/is_campaign_gm functions and campaign creator trigger.
-2. In Supabase > SQL Editor, run V4_MULTIPLAYER_MIGRATION.sql. This adds campaign_shared_state, secure invitation-code functions, player invite records, and the GM-only policy for the full private campaign snapshot. It does not delete campaign or character rows.
-3. In Authentication > Providers, ensure Email is enabled and email signups are allowed. Decide whether to require email confirmation. If enabled, each user must confirm their email before signing in.
-4. In Authentication > URL Configuration, add your Netlify production URL and any Netlify preview URL you will use to the allowed redirect URLs. For this site, add: https://magical-brioche-287acb.netlify.app/**
+2. Run V4_MULTIPLAYER_MIGRATION.sql in Supabase > SQL Editor first. It adds shared state and invitation functions.
+3. Deploy the Edge Function in supabase/functions/create-gm-campaign/index.ts. In Supabase Dashboard > Edge Functions, create a function named exactly create-gm-campaign and deploy the supplied index.ts code. Keep JWT verification enabled.
+4. In Supabase > Edge Functions > Secrets, add GM_MASTER_PASSWORD with the GM password you chose in your private setup. Do not put this password in any website file, GitHub repository, Netlify frontend variable, or message to players. Supabase supplies the standard SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY function environment values. Never expose the service-role key.
+5. ONLY AFTER the function is deployed and its GM_MASTER_PASSWORD secret is set, run GM_PASSWORD_MIGRATION.sql in Supabase > SQL Editor. This removes browser-side campaign INSERT access, so direct campaign creation is blocked and the password-checked server function is the only intended creation path. Existing campaigns and memberships are not deleted.
+6. In Authentication > Providers, ensure Email is enabled and email signups are allowed. Email confirmation may remain enabled.
+7. In Authentication > URL Configuration, add your Netlify production URL and any preview URL to allowed redirects, for example: https://callouts-monarch-v4-fbik.netlify.app/**
+
+GM / PLAYER ACCESS
+1. Every person creates or signs into their own email account. Signup alone never grants GM access.
+2. The GM signs in, enters the private GM master password in the GM campaign creation box, and creates the campaign. The server verifies the password and creates the campaign for that signed-in user.
+3. The GM generates one invitation for each of the four player slots.
+4. Players sign in with their own accounts and redeem only the invitation supplied to them. They cannot become GM by being first to sign up or by entering the player invitation flow.
+5. If the GM password is wrong or the Edge Function is not configured, campaign creation is rejected; do not restore direct INSERT permissions as a workaround.
 
 FIRST LOGIN / PLAYER ONBOARDING
 1. Deploy this V4 folder to a Netlify preview or a separate test site first.
-2. Open the preview and create your GM account with your email and a strong unique password. If email confirmation is enabled, confirm the email and sign in.
-3. Choose CREATE A NEW GM CAMPAIGN. The account that creates the campaign becomes its GM.
+2. Open the preview and create your own account with your email. Signup does not grant GM privileges.
+3. Sign in, enter the private GM master password, and create the campaign.
 4. In GM Command Center > Player Access / Invitations, generate one invite for each of the four player slots.
 5. Give each player their own invite code privately. Each player creates their own account on their own device, confirms email if required, signs in, and redeems their assigned code.
-6. The GM screen updates when player accounts join. Test with one player before inviting all four.
+6. Test with one player before inviting all four.
 
 SECURITY NOTES
 - supabase-config.js contains the Supabase project URL and publishable key. A publishable/anon key is intended for browser use; it is not a secret. Database Row Level Security is essential.
-- NEVER put a Supabase service_role or secret key in this project, Netlify frontend environment, or a browser file.
+- NEVER put a Supabase service_role or secret key in this project, Netlify frontend environment, or a browser file. The GM master password is stored only as the Edge Function secret GM_MASTER_PASSWORD; it is not included in this ZIP or frontend code.
 - Do not share invitation codes publicly. They are one-time and expire after seven days.
-- The migration removes the prior broad policy allowing every campaign member to read campaign_state. Players instead read the sanitized campaign_shared_state table. This protects private GM threat notes.
+- The V4 migration removes the prior broad policy allowing every campaign member to read campaign_state. Players instead read the sanitized campaign_shared_state table. This protects private GM threat notes.
 
 DEPLOYMENT
 - Keep the original V3 ZIP as a rollback backup.
@@ -47,4 +58,19 @@ TROUBLESHOOTING
 - "Invalid API key" or configuration error: check supabase-config.js and ensure only the project's publishable key is used.
 - Email signup says to check inbox: confirm the message, then return and sign in.
 - Player cannot see a campaign: confirm the GM generated a slot-specific code and that the player redeemed it while signed in.
-- If any permission error occurs, do not disable Row Level Security. Send the exact error for review.
+- If any permission error occurs, do not disable Row Level Security or re-grant campaign INSERT to browser users. Check the Edge Function deployment, its GM_MASTER_PASSWORD secret, and the order of SQL migrations.
+
+
+PLAYER HUB EXPANSION (V4 PLAYER FEATURES)
+----------------------------------------
+Player navigation now includes Command Center, Home Hub, Threat Database, Team Resources, Combat Calculator, Solo, and Team. Player accounts can only open their own operative portal; the GM Command Center and GM editing areas remain unavailable to player accounts.
+
+Threat intelligence is shared only when the GM marks an entry as “Visible to players (discovered information)”. Unreleased entries and notes stay in the GM snapshot.
+
+Solo and Team pages submit adventure requests to the existing GM action queue. Team requests support 2, 3, or 4 operatives. Requests do not automatically create or launch adventures; the GM reviews and authorizes them.
+
+Personal status alerts update in-app when the GM changes the player’s status effects. Live character status alerts require the additional PLAYER_FEATURES_MIGRATION.sql migration so Supabase Realtime can publish character-row updates.
+
+SUPABASE STEP FOR PLAYER STATUS ALERTS
+--------------------------------------
+After deploying these files, run PLAYER_FEATURES_MIGRATION.sql once in the Supabase SQL Editor. It only adds the existing characters table to the Supabase Realtime publication; it does not change table data or row-level security. Do not rerun the older multiplayer or GM password migrations.

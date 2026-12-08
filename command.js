@@ -43,18 +43,19 @@ function openCommandScreen(focusHeading = false) {
   const currentRole = window.calloutsMulti?.getRole?.();
   const ownSlot = window.calloutsMulti?.getPlayerSlot?.();
   if (currentRole === "player" && ownSlot) {
-    const ownRoute = `player-${ownSlot}`;
-    if (requested !== ownRoute) {
-      requested = ownRoute;
-      history.replaceState(null, "", `${location.pathname}${location.search}#${ownRoute}`);
+    const allowed = new Set(["dashboard", "player-home", "threats", "team", "combat", "solo", "team-adventures", `player-${ownSlot}`]);
+    if (!allowed.has(requested)) {
+      requested = "player-home";
+      history.replaceState(null, "", `${location.pathname}${location.search}#player-home`);
     }
   }
   const player = /^player-([1-4])$/.exec(requested);
-  portalSlot = player ? Number(player[1]) - 1 : null;
+  portalSlot = player ? Number(player[1]) - 1 : (currentRole === "player" ? Number(ownSlot) - 1 : null);
   const panels = Array.from(document.querySelectorAll(".tabscreen"));
   const active = player ? $("playerPortal") : panels.find(panel => panel.id === requested && panel.id !== "playerPortal") || $("dashboard");
   panels.forEach(panel => panel.classList.toggle("active", panel === active));
-  if (player) renderPlayerPortal();
+  if (player || currentRole === "player") renderPlayerPortal();
+  if (currentRole === "player") renderPlayerHome();
   markActiveLinks(player ? requested : active.id);
   if (focusHeading) {
     const heading = active.querySelector("h1, h2");
@@ -82,6 +83,22 @@ function renderPlayerPortal() {
   $("portalUniverse").innerHTML = assignment ? `<b>${esc(assignment.universe)}</b><div class="muted">${esc(assignment.scenario)}</div>` : "No universe deployment assigned to this operative.";
 }
 
+function renderPlayerHome() {
+  const slot = window.calloutsMulti?.getPlayerSlot?.();
+  if (!slot) return;
+  const player = state.players[slot - 1];
+  if (!player) return;
+  $("homeCharacterSummary").innerHTML = `<div class="stat"><span class="eyebrow">OPERATIVE</span><b>${esc(player.name)}</b></div><div class="stat"><span class="eyebrow">HEALTH</span><b>${player.hp}/${player.maxHp} HP</b></div><div class="stat"><span class="eyebrow">FOCUS</span><b>${player.focus}</b></div>`;
+  $("homeCharacterStatuses").innerHTML = player.status.length ? `<b>ACTIVE STATUS EFFECTS</b><p>${player.status.map(esc).join(" · ")}</p>` : "No active status effects.";
+  const mission = state.missions;
+  $("homeMissionSummary").innerHTML = mission.name ? `<b>${esc(mission.name)}</b><div class="muted">${esc(mission.status)}</div><p>${esc(mission.brief)}</p>` : "No active mission assigned.";
+  const assignment = state.universes.find(entry => Number.isInteger(entry.playerSlot) ? entry.playerSlot === slot - 1 : entry.player === player.name);
+  $("homeUniverseSummary").innerHTML = assignment ? `<b>${esc(assignment.universe)}</b><p>${esc(assignment.scenario)}</p>` : "No universe deployment assigned.";
+  const alert = window.calloutsMulti?.getPlayerAlert?.() || "";
+  ["homePlayerAlert", "dashboardPlayerAlert", "playerStatusAlert"].forEach(id => { const el=$(id); if(el){el.textContent=alert;el.hidden=!alert;} });
+  $("homeAlertHistory").textContent = alert || "No new alerts.";
+}
+
 function renderMissionEditor() {
   $("missionName").value = state.missions.name;
   $("missionBrief").value = state.missions.brief;
@@ -90,8 +107,11 @@ function renderMissionEditor() {
 
 function renderThreats() {
   const query = $("threatSearch").value.trim().toLowerCase();
-  const matches = state.threats.filter(threat => [threat.name, threat.type, threat.level, threat.notes].join(" ").toLowerCase().includes(query));
-  $("threatList").innerHTML = matches.map(threat => `<div class="result"><div class="row"><b>${esc(threat.name)}</b><span class="pill">${esc(threat.level)}</span></div><div class="muted">${esc(threat.type)}</div><p class="brief-copy">${esc(threat.notes)}</p></div>`).join("") || `<p>${state.threats.length ? "No threats match this search." : "No threats registered."}</p>`;
+  const isPlayer = window.calloutsMulti?.getRole?.() === "player";
+  const available = isPlayer ? state.threats.filter(threat => threat.public === true) : state.threats;
+  const matches = available.filter(threat => [threat.name, threat.type, threat.level, threat.notes].join(" ").toLowerCase().includes(query));
+  $("threatList").innerHTML = matches.map((threat, index) => `<article class="threat-entry"><div class="row"><b>${esc(threat.name)}</b><span class="pill">${esc(threat.level)}</span></div><div class="threat-class">${esc(threat.type)}</div><p class="brief-copy">${esc(threat.notes || "No confirmed intelligence recorded.")}</p>${isPlayer ? "" : `<label class="checkrow"><input type="checkbox" data-threat-public="${state.threats.indexOf(threat)}" ${threat.public===true?"checked":""}><span>Visible in player Threat Index</span></label>`}</article>`).join("") || `<p>${isPlayer ? "No discovered threats have been released to operatives yet." : (state.threats.length ? "No threats match this search." : "No threats registered.")}</p>`;
+  if (!isPlayer) $("threatList").querySelectorAll("[data-threat-public]").forEach(box => box.addEventListener("change", () => { state.threats[Number(box.dataset.threatPublic)].public = box.checked; save(); }));
 }
 
 function syncEncounterControls() {
@@ -127,6 +147,7 @@ function renderCommandViews() {
   syncEncounterControls();
   renderThreats();
   renderPlayerPortal();
+  renderPlayerHome();
 }
 
 function presentResult(element, outcome) {
@@ -152,6 +173,15 @@ function presentResult(element, outcome) {
     oscillator.stop(time + 0.21);
   });
 }
+
+function restrictPlayerCalculator() {
+  const slot = window.calloutsMulti?.getPlayerSlot?.();
+  if (window.calloutsMulti?.getRole?.() !== "player" || !slot) return;
+  ["attacker", "damagePlayer", "initPlayer"].forEach(id => { const el=$(id); if(el){el.innerHTML=`<option value="${slot-1}">${esc(state.players[slot-1].name)}</option>`;el.value=String(slot-1);el.disabled=true;} });
+  ["hpPlayer", "universePlayer"].forEach(id => { const el=$(id); if(el) el.value=String(slot-1); });
+}
+
+window.restrictPlayerCalculator = restrictPlayerCalculator;
 
 function setupCommand() {
   renderMissionEditor();
@@ -189,9 +219,10 @@ function setupCommand() {
   $("addThreat").onclick = () => {
     const name = $("threatName").value.trim();
     if (!name) return alert("Enter a threat designation.");
-    state.threats.unshift({name, type: $("threatType").value, level: $("threatLevel").value, notes: $("threatNotes").value.trim()});
+    state.threats.unshift({name, type: $("threatType").value, level: $("threatLevel").value, notes: $("threatNotes").value.trim(), public: $("threatPublic").checked});
     $("threatName").value = "";
     $("threatNotes").value = "";
+    $("threatPublic").checked = false;
     $("threatSearch").value = "";
     log(`Threat database updated: ${name}`);
   };
@@ -235,7 +266,10 @@ function setupCommand() {
     button.setAttribute("aria-pressed", String(soundEnabled));
     button.textContent = `Sound: ${soundEnabled ? "On" : "Off"}`;
   };
-  window.addEventListener("hashchange", () => openCommandScreen(true));
+  window.addEventListener("hashchange", () => { openCommandScreen(true); restrictPlayerCalculator(); });
+  $("requestSolo")?.addEventListener("click", async () => { const msg=$("soloConcept").value.trim(); if(!msg){$("soloRequestMessage").textContent="Describe the adventure you want to request.";$("soloRequestMessage").hidden=false;return;} const result=await window.calloutsMulti?.submitAdventureRequest?.("Solo Adventure",1,msg); $("soloRequestMessage").textContent=result?.error || "Solo adventure request sent to the GM.";$("soloRequestMessage").className=`auth-message ${result?.error?"error":"success"}`;$("soloRequestMessage").hidden=false;if(!result?.error)$("soloConcept").value=""; });
+  $("requestTeamAdventure")?.addEventListener("click", async () => { const msg=$("teamAdventureConcept").value.trim(); if(!msg){$("teamRequestMessage").textContent="Describe the team adventure you want to request.";$("teamRequestMessage").hidden=false;return;} const count=Number($("teamAdventureSize").value); const names=$("teamAdventureMembers").value.trim(); const result=await window.calloutsMulti?.submitAdventureRequest?.("Team Adventure",count,`${msg}${names?`\nPreferred teammates: ${names}`:""}`); $("teamRequestMessage").textContent=result?.error || "Team adventure request sent to the GM.";$("teamRequestMessage").className=`auth-message ${result?.error?"error":"success"}`;$("teamRequestMessage").hidden=false;if(!result?.error)$("teamAdventureConcept").value=""; });
   render();
   openCommandScreen();
+  restrictPlayerCalculator();
 }
