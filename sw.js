@@ -1,4 +1,4 @@
-const CACHE = "callouts-monarch-v4";
+const CACHE = "callouts-monarch-v4-1";
 const ASSETS = ["./", "./index.html", "./command.css", "./command.js", "./multiplayer.js", "./supabase-config.js", "./manifest.webmanifest", "./icon.svg"];
 const urls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 

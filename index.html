@@ -66,8 +66,9 @@ body[data-role="player"] #playerPortal .portal-controls{display:none}
     <div class="card" style="margin-top:14px">
       <h2>CREATE A NEW GM CAMPAIGN</h2>
       <label for="newCampaignName">Campaign name</label><input id="newCampaignName" value="Callouts Campaign" maxlength="80">
+      <label for="gmMasterPassword">GM master password</label><input id="gmMasterPassword" type="password" autocomplete="current-password" required placeholder="Enter GM authorization password">
       <button id="createCampaignButton" class="btn" type="button" style="width:100%;margin-top:10px">CREATE CAMPAIGN AS GM</button>
-      <p class="auth-subtle">Use this only for the account that will run the campaign and control the GM console.</p>
+      <p class="auth-subtle">Only the person with the private GM master password can create a campaign. Players must use a one-time invitation from the GM.</p>
     </div>
     <div class="card">
       <h2>JOIN AN EXISTING CAMPAIGN</h2>

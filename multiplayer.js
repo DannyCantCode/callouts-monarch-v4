@@ -115,40 +115,36 @@
     }
   }
 
-async function createCampaign() {
-  const name = $("newCampaignName").value.trim() || "Callouts Campaign";
-  const button = $("createCampaignButton");
-  button.disabled = true;
-
-  try {
-    const { data: { session: currentSession }, error: sessionError } = await client.auth.getSession();
-if (sessionError) throw sessionError;
-console.log("CAMPAIGN DEBUG:", {
-  sessionUserId: currentSession?.user?.id,
-  sessionRole: currentSession?.user?.role,
-  getUserId: user?.id
-});
-    if (userError) throw userError;
-    if (!user) throw new Error("No authenticated user found. Please sign in again.");
-console.log("CALLOUTS AUTH CHECK:", {
-  userId: user.id,
-  sessionUserId: (await client.auth.getSession()).data.session?.user?.id
-});
-    const { data, error } = await client.from("campaigns")
-      .insert({ name, created_by: user.id })
-      .select("id,name,created_by")
-      .single();
-
-    if (error) throw error;
-
-    campaign = data;
-    await resolveMembership();
-  } catch (error) {
-    message("membershipMessage", error.message || "Could not create campaign.", "error");
-  } finally {
-    button.disabled = false;
+  async function createCampaign() {
+    const name = $("newCampaignName").value.trim() || "Callouts Campaign";
+    const gmPassword = $("gmMasterPassword").value;
+    if (!gmPassword) return message("membershipMessage", "Enter the GM master password.", "error");
+    const button = $("createCampaignButton");
+    button.disabled = true;
+    button.textContent = "VERIFYING GM ACCESS…";
+    try {
+      const { data, error } = await client.functions.invoke("create-gm-campaign", {
+        body: { name, gmPassword }
+      });
+      if (error) {
+        let detail = error.message || "GM authorization failed.";
+        try {
+          const payload = await error.context?.json?.();
+          if (payload?.error) detail = payload.error;
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      if (!data?.campaign?.id) throw new Error("The server did not return a campaign. Please try again.");
+      campaign = data.campaign;
+      $("gmMasterPassword").value = "";
+      await resolveMembership();
+    } catch (error) {
+      message("membershipMessage", error.message || "Could not create campaign.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "CREATE CAMPAIGN AS GM";
+    }
   }
-}}
 
   async function joinCampaign() {
     const code = $("inviteCode").value.trim();
