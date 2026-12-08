@@ -415,6 +415,24 @@
     }
   }
 
+  async function removePlayer(slot) {
+    if (!confirm(`Remove the account assigned to Player ${slot}? This revokes access to this campaign and clears that player's private character data. Their login account and other campaigns are not deleted.`)) return;
+    const button = document.querySelector(`[data-remove-player="${slot}"]`);
+    if (button) button.disabled = true;
+    try {
+      const { error } = await client.rpc("remove_campaign_player", {
+        p_campaign_id: campaign.id,
+        p_player_slot: slot
+      });
+      if (error) throw error;
+      message("inviteStatus", `Player ${slot} was removed. Generate a new invitation for the replacement account.`, "success");
+      await renderInviteSlots();
+    } catch (error) {
+      message("inviteStatus", error.message || "Could not remove that player.", "error");
+      if (button) button.disabled = false;
+    }
+  }
+
   async function renderInviteSlots() {
     const host = $("inviteSlots");
     if (!host) return;
@@ -426,9 +444,10 @@
     const bySlot = new Map((members || []).map(m => [m.player_slot, m]));
     host.innerHTML = [1, 2, 3, 4].map(slot => {
       const joined = bySlot.has(slot);
-      return `<div class="invite-slot"><div><b>PLAYER ${slot}</b><span class="pill ${joined ? "joined" : "pending"}">${joined ? "JOINED" : "EMPTY SLOT"}</span></div><div id="inviteSlot${slot}" class="invite-slot-result">${joined ? "Account connected." : "No account connected yet."}</div>${joined ? "" : `<button class="btn secondary" type="button" data-create-invite="${slot}">GENERATE INVITE</button>`}</div>`;
+      return `<div class="invite-slot"><div><b>PLAYER ${slot}</b><span class="pill ${joined ? "joined" : "pending"}">${joined ? "JOINED" : "EMPTY SLOT"}</span></div><div id="inviteSlot${slot}" class="invite-slot-result">${joined ? "Account connected." : "No account connected yet."}</div>${joined ? `<button class="btn danger" type="button" data-remove-player="${slot}">REMOVE PLAYER / FREE SLOT</button>` : `<button class="btn secondary" type="button" data-create-invite="${slot}">GENERATE INVITE</button>`}</div>`;
     }).join("");
     host.querySelectorAll("[data-create-invite]").forEach(button => button.addEventListener("click", () => createInvite(Number(button.dataset.createInvite))));
+    host.querySelectorAll("[data-remove-player]").forEach(button => button.addEventListener("click", () => removePlayer(Number(button.dataset.removePlayer))));
   }
 
   async function submitPlayerAction() {
