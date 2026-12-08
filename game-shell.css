@@ -29,3 +29,15 @@ body.game-mode>.masthead,body.game-mode>.command-shell{display:none!important}
 @media(max-width:700px){.gx-left{top:15%;width:42%}.gx-title{font-size:clamp(18px,5vw,29px)}.gx-copy{font-size:12px}.gx-coords{display:none}.gx-right{top:auto;bottom:calc(112px + env(safe-area-inset-bottom));right:12px;width:48%;padding:12px}.gx-selected-name{font-size:15px}.gx-selected-desc{font-size:12px;min-height:34px}.gx-data{gap:6px}.gx-data b{font-size:11px}.gx-hint{bottom:calc(96px + env(safe-area-inset-bottom));font-size:7px}.gx-bottom{grid-template-columns:repeat(3,minmax(0,1fr));bottom:calc(10px + env(safe-area-inset-bottom));gap:5px}.gx-nav-card{min-height:47px;padding:5px 3px}.gx-nav-icon{font-size:14px;margin:0}.gx-nav-card b{font-size:7px}.gx-nav-card small{display:none}.gx-status{display:none}.gx-content-view{padding-top:calc(67px + env(safe-area-inset-top))}}
 @media(max-width:390px){.gx-left{top:14%;width:39%}.gx-right{width:51%;bottom:calc(105px + env(safe-area-inset-bottom))}.gx-copy{font-size:11px}.gx-selected-desc{font-size:11px}}
 @media(orientation:landscape) and (max-height:500px){.gx-left{top:20%;width:23%}.gx-right{top:20%;bottom:auto;width:24%}.gx-bottom{width:min(700px,58%);bottom:10px}.gx-nav-card{min-height:48px}.gx-hint{bottom:72px}.gx-title{font-size:23px}.gx-content-view{padding-top:58px}}
+
+.gx-choice-deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:7px 0 12px}
+.gx-choice-deck button{min-height:48px;padding:9px 10px;text-align:left;color:#b9d8e9;background:linear-gradient(145deg,#0c1d35,#071326);border:1px solid #284e6b;border-radius:2px;font:600 11px Rajdhani;letter-spacing:.04em;transition:.18s}
+.gx-choice-deck button[aria-pressed=true]{color:#eaffff;border-color:#65eaff;background:linear-gradient(145deg,#124565,#102b4b);box-shadow:inset 0 0 18px #40d9ff22,0 0 13px #31cfff20}
+.gx-choice-deck button:disabled{opacity:.38}
+.gx-choice-deck button span{display:block;color:#62dff3;font:700 8px Orbitron;letter-spacing:.1em;margin-bottom:4px}
+#game-content select.gx-native-choice{display:none!important}
+#game-content .worldforge-form-grid{gap:14px}
+#game-content .worldforge-card{background:linear-gradient(145deg,#0b1a30,#061020);border:1px solid #28506b;border-radius:3px}
+#game-content .worldforge-entry{background:#09172a;border:1px solid #23435f;border-radius:2px;color:#d9f8ff}
+#game-content .worldforge-entry[aria-pressed=true]{border-color:#64eaff;background:#10334d}
+#game-content .worldforge-details{background:#081629;border:1px solid #284d69;border-radius:2px}
