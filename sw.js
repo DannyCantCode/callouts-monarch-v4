@@ -1,4 +1,4 @@
-const CACHE = "callouts-monarch-v4-nexus-foundation-v3";
+const CACHE = "callouts-monarch-v4-world-forge-v4";
 const ASSETS = ["./", "./index.html", "./command.css", "./command.js", "./multiplayer.js", "./expansion.js", "./encounter.js", "./inventory.js", "./nexus.css", "./nexus.js", "./supabase-config.js", "./manifest.webmanifest", "./icon.svg"];
 const urls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 
