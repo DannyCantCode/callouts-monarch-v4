@@ -41,3 +41,15 @@ body.game-mode>.masthead,body.game-mode>.command-shell{display:none!important}
 #game-content .worldforge-entry{background:#09172a;border:1px solid #23435f;border-radius:2px;color:#d9f8ff}
 #game-content .worldforge-entry[aria-pressed=true]{border-color:#64eaff;background:#10334d}
 #game-content .worldforge-details{background:#081629;border:1px solid #284d69;border-radius:2px}
+
+.gx-intro{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(4,13,31,.28),rgba(2,5,13,.72));backdrop-filter:blur(2px);transition:opacity .8s ease,visibility .8s ease}
+.gx-intro.gx-dismiss{opacity:0;visibility:hidden;pointer-events:none}
+.gx-intro-mark{width:72px;height:72px;border:1px solid #75f5ff;border-radius:50%;display:grid;place-items:center;color:#b9fcff;font:700 34px Orbitron;box-shadow:0 0 42px #3edfff55,inset 0 0 28px #3edfff33;animation:gxFloat 4s ease-in-out infinite}
+.gx-intro-kicker{margin-top:24px;color:#81eaff;font:700 9px Orbitron;letter-spacing:.34em}
+.gx-intro h1{font:800 clamp(32px,7vw,76px)/1.08 Orbitron;letter-spacing:.1em;margin:16px 0 9px;text-shadow:0 0 35px #48dfff66}
+.gx-intro h1 span{color:#8beeff;font-size:.48em;letter-spacing:.3em}
+.gx-intro p{color:#9ab6d0;font:600 11px Orbitron;letter-spacing:.2em;margin:12px 0 26px}
+.gx-intro .gx-primary{width:min(310px,90vw);padding:17px 18px}
+.gx-intro-foot{margin-top:24px;color:#557b99;font:600 8px Orbitron;letter-spacing:.14em}
+@keyframes gxFloat{50%{transform:translateY(-8px);box-shadow:0 0 65px #3edfff77,inset 0 0 30px #3edfff55}}
+@media(max-width:600px){.gx-intro-kicker{font-size:8px;letter-spacing:.2em}.gx-intro-foot{font-size:7px}}
