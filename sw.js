@@ -1,5 +1,5 @@
 const CACHE = "callouts-monarch-v4-world-forge-v4";
-const ASSETS = ["./", "./index.html", "./command.css", "./command.js", "./multiplayer.js", "./expansion.js", "./encounter.js", "./inventory.js", "./nexus.css", "./nexus.js", "./supabase-config.js", "./manifest.webmanifest", "./icon.svg"];
+const ASSETS = ["./", "./index.html", "./command.css", "./command.js", "./multiplayer.js", "./expansion.js", "./encounter.js", "./inventory.js", "./nexus.css", "./nexus.js", "./world-forge.css", "./world-forge.js", "./supabase-config.js", "./manifest.webmanifest", "./icon.svg"];
 const urls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener("install", event => {
