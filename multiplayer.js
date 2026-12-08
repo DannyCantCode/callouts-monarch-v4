@@ -121,10 +121,19 @@ async function createCampaign() {
   button.disabled = true;
 
   try {
-    const { data: { user }, error: userError } = await client.auth.getUser();
+    const { data: { session: currentSession }, error: sessionError } = await client.auth.getSession();
+if (sessionError) throw sessionError;
+console.log("CAMPAIGN DEBUG:", {
+  sessionUserId: currentSession?.user?.id,
+  sessionRole: currentSession?.user?.role,
+  getUserId: user?.id
+});
     if (userError) throw userError;
     if (!user) throw new Error("No authenticated user found. Please sign in again.");
-
+console.log("CALLOUTS AUTH CHECK:", {
+  userId: user.id,
+  sessionUserId: (await client.auth.getSession()).data.session?.user?.id
+});
     const { data, error } = await client.from("campaigns")
       .insert({ name, created_by: user.id })
       .select("id,name,created_by")
