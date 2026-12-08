@@ -43,7 +43,7 @@ function openCommandScreen(focusHeading = false) {
   const currentRole = window.calloutsMulti?.getRole?.();
   const ownSlot = window.calloutsMulti?.getPlayerSlot?.();
   if (currentRole === "player" && ownSlot) {
-    const allowed = new Set(["nexus", "dashboard", "player-home", "threats", "team", "combat", "solo", "team-adventures", "allies", "transformations", "adventures", `player-${ownSlot}`]);
+    const allowed = new Set(["nexus", "dashboard", "player-home", "player-atlas", "threats", "team", "combat", "solo", "team-adventures", "allies", "transformations", "adventures", `player-${ownSlot}`]);
     if (!allowed.has(requested)) {
       requested = "player-home";
       history.replaceState(null, "", `${location.pathname}${location.search}#player-home`);
