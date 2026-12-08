@@ -75,7 +75,7 @@ body.game-mode>.masthead,body.game-mode>.command-shell{display:none!important}
 .gx-warp-label{position:relative;z-index:1;color:#d8fbff;font:700 10px Orbitron;letter-spacing:.3em;text-shadow:0 0 20px #5eeaff}
 @keyframes gxSpin{to{transform:rotate(360deg)}}@keyframes gxWarp{50%{transform:scale(1.08);opacity:.55}}
 
-.gx-citadel-view{position:absolute;inset:0;z-index:6;overflow:hidden;background:linear-gradient(180deg,rgba(2,8,20,.1),rgba(2,8,20,.8));}
+.gx-citadel-view{position:absolute;inset:0;z-index:4;overflow:hidden;background:linear-gradient(180deg,rgba(2,8,20,.1),rgba(2,8,20,.8));}
 .gx-citadel-view[hidden]{display:none}
 .gx-citadel-head{position:absolute;z-index:2;top:calc(82px + env(safe-area-inset-top));left:clamp(14px,3vw,40px);right:clamp(14px,3vw,40px);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .gx-citadel-head h2{font:800 clamp(24px,4vw,42px) Orbitron;letter-spacing:.12em;margin:7px 0;color:#e7fcff;text-shadow:0 0 25px #4edfff66}
